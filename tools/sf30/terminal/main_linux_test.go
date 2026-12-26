@@ -3,6 +3,7 @@ package main
 import (
 	"bytes"
 	"context"
+	"crypto/sha256"
 	"fmt"
 	"testing"
 	"time"
@@ -47,7 +48,11 @@ func TestDrive(t *testing.T) {
 				}
 				ctx, cancel := context.WithTimeout(t.Context(), time.Second)
 				defer cancel()
-				sent := drive(ctx, pair[1], screen)
+				stage := drive(ctx, pair[1], screen, false)
+				sent := stage == ""
+				if !sent && stage != "scope" {
+					t.Fatal(stage)
+				}
 				var buf [2]byte
 				n, err := unix.Read(pair[0], buf[:])
 				if name == "valid" {
@@ -90,5 +95,45 @@ func TestRestoration(t *testing.T) {
 	must(t, unix.SetNonblock(fd, false))
 	if !restoredTTY(fd, *before, flags) {
 		t.Fatal("rejected restoration")
+	}
+}
+
+func TestPinnedAnswer(t *testing.T) {
+	screen := []byte("Final proposed file\r\nReady > ")
+	pin := fmt.Sprintf("%x", sha256.Sum256(screen))
+	for _, valid := range []bool{true, false} {
+		pair, err := unix.Socketpair(unix.AF_UNIX, unix.SOCK_SEQPACKET|unix.SOCK_NONBLOCK, 0)
+		must(t, err)
+		defer unix.Close(pair[0])
+		defer unix.Close(pair[1])
+		if !valid {
+			screen[0] = '?'
+		}
+		for _, part := range [][]byte{screen[:5], screen[5:]} {
+			_, err = unix.Write(pair[0], part)
+			must(t, err)
+		}
+		ctx, cancel := context.WithTimeout(t.Context(), time.Second)
+		sent := answer(ctx, pair[1], nil, pin, 3)
+		cancel()
+		var key [2]byte
+		n, err := unix.Read(pair[0], key[:])
+		if sent != valid || (valid && (err != nil || n != 1 || key[0] != 3)) || (!valid && err != unix.EAGAIN) {
+			t.Fatal("cancel key did not match complete screen")
+		}
+	}
+}
+
+func TestReceiptBindsGate(t *testing.T) {
+	argv := []string{"init", "--workspace", "/tmp/demo"}
+	if bytes.Equal(receipt("trial", "decline", argv, []byte("trace")), receipt("trial", "cancel", argv, []byte("trace"))) {
+		t.Fatal("receipt interchangeable across gates")
+	}
+}
+
+func TestReceiptBindsTrace(t *testing.T) {
+	argv := []string{"init", "--workspace", "/tmp/demo"}
+	if bytes.Equal(receipt("trial", "cancel", argv, []byte("first")), receipt("trial", "cancel", argv, []byte("second"))) {
+		t.Fatal("trace substitution did not change receipt")
 	}
 }
