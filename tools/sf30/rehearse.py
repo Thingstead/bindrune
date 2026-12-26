@@ -35,7 +35,12 @@ def admission(binary):
 
 
 def prepare(binary, fixture):
-    require(admission(binary) == "ready" and digest(fixture) == FIXTURE)
+    require(admission(binary) == "ready")
+    return pack(binary, fixture)
+
+
+def pack(binary, fixture):
+    require(digest(fixture) == FIXTURE)
     workspace = json.loads(fixture)
     require(workspace["bindings"] == {"demo/api": "api", "demo/app": "app"})
     payload = io.BytesIO()
@@ -70,11 +75,15 @@ def release(reader, writer, nonce, store):
 
 
 def capture(layout, payload, store):
+    return capture_trial(layout, payload, store, BINARY, [])
+
+
+def capture_trial(layout, payload, store, pin, args):
     # A fresh challenge ties the ordered observer record to this invocation.
     # The candidate receives no challenge or input channel.
     nonce = secrets.token_hex(16)
     command = ["docker", "run", *FLAGS, IMAGE, "sh", "-ec",
-               (HERE / "linux.sh").read_text(), "trial", BINARY, layout, nonce, str(len(payload))]
+               (HERE / "linux.sh").read_text(), "trial", pin, layout, nonce, str(len(payload)), *args]
     with store.with_suffix(".stderr").open("xb") as errors, subprocess.Popen(
         command, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=errors
     ) as proc:
@@ -98,12 +107,12 @@ def capture(layout, payload, store):
         for item in archive:
             require(item.isfile() and item.size <= 262144 and item.name not in files)
             files[item.name] = archive.extractfile(item).read()
-    verify_opening(files, nonce, layout, before)
+    verify_opening(files, nonce, layout, before, pin)
     return files
 
 
-def verify_opening(files, nonce, layout, before):
-    expected = f"{nonce} {layout} {WORK[layout]} {BINARY}\n".encode()
+def verify_opening(files, nonce, layout, before, pin=BINARY):
+    expected = f"{nonce} {layout} {WORK[layout]} {pin}\n".encode()
     require(files["binding"] == expected and files["before"] == before)
 
 
@@ -111,11 +120,11 @@ def phase_hashes(files):
     return "".join(f"{digest(files[k])}  {k}\n" for k in PHASES).encode()
 
 
-def bound(files, layout):
+def bound(files, layout, pin=BINARY):
     header = files["binding"].split()
     if len(header) != 4 or not re.fullmatch(rb"[0-9a-f]{32}", header[0]):
         return False
-    if header[1:] != [layout.encode(), WORK[layout].encode(), BINARY.encode()]:
+    if header[1:] != [layout.encode(), WORK[layout].encode(), pin.encode()]:
         return False
     return (files["seal"] == phase_hashes(files) and files["before"] != files["after"]
             and files["cwd"] == (WORK[layout] + "\n").encode())

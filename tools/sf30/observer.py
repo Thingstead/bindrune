@@ -1,6 +1,7 @@
-"""SF-30A grading for the pinned Linux discovery rehearsal only."""
+"""Linux grading for the pinned discovery and unresolved init rehearsals."""
 from dataclasses import dataclass
 from hashlib import sha256
+import json
 import re
 
 ROOTS = ("/tmp/demo/api", "/tmp/demo/app")
@@ -119,8 +120,98 @@ def selected(path):
     return any(path == root or path.startswith(root + "/") for root in ROOTS)
 
 
-def trace_events(trace, cwd="/tmp/demo"):
+DIRECTORY = "O_RDONLY|O_NOCTTY|O_NONBLOCK|O_NOFOLLOW|O_CLOEXEC|O_DIRECTORY"
+ABSENT = re.compile(re.escape(DIRECTORY) + r"\) += -1 ENOENT \(No such file or directory\)")
+
+
+class PreviewCoverage:
+    """Check the pinned ASCII fixture and the visible strace -s 256 bytes."""
+
+    def __init__(self, fixture, stdout):
+        files = {"/tmp/demo/" + k: v.encode() for k, v in fixture.items()}
+        self.locks = {ROOTS[1] + "/web/" + name: len(files[ROOTS[1] + "/web/" + name])
+                      for name in ("package-lock.json", "pnpm-lock.yaml")}
+        self.sources = {k: v for k, v in files.items() if selected(k) and k not in self.locks}
+        self.metadata = set()
+        self.positions = {}
+        self.sequential = {}
+        self.finished = set()
+        self.stdout = stdout
+        self.written = 0
+        self.terminal = 0
+
+    def stat(self, path, flags):
+        if path not in self.locks:
+            return True
+        expected = ("{st_mode=S_IFREG|0400, st_size=%d, ...}, AT_SYMLINK_NOFOLLOW)"
+                    % self.locks[path])
+        if not re.fullmatch(re.escape(expected) + r" += 0", flags):
+            return False
+        self.metadata.add(path)
+        return True
+
+    def transfer(self, fd, path, op, call):
+        # A second open must never supply the tail of a first, incomplete read.
+        match = re.fullmatch(r'(".*"(?:\.\.\.)?), (\d{1,9})(?:, (\d{1,9}))?\) += (\d{1,9})',
+                             call.partition(">, ")[2])
+        if not match or (op == "pread64") != (match[3] is not None):
+            return False
+        requested, count = int(match[2]), int(match[4])
+        if not requested or count > requested:
+            return False
+        if op == "write":
+            data, start = self.stdout, self.written
+            if count != requested:
+                return False
+        else:
+            if path not in self.sources:
+                return False
+            data = self.sources[path]
+            start = self.positions.get(fd, 0)
+            # The subject reads sequentially. Positional reads must prove the
+            # same contiguous coverage without overlapping an earlier range.
+            offset = int(match[3]) if op == "pread64" else self.sequential.get(fd, 0)
+            if offset != start:
+                return False
+            if count == 0 and start != len(data):
+                return False
+        end = start + count
+        if end > len(data):
+            return False
+        prefix = data[start:min(end, start + 256)]
+        if not prefix.isascii():
+            return False
+        visible = json.dumps(prefix.decode("ascii"))
+        if match[1] != visible + ("..." if count > 256 else ""):
+            return False
+        if op == "write":
+            self.written = end
+        else:
+            self.positions[fd] = end
+            if op == "read":
+                self.sequential[fd] = end
+        return True
+
+    def close(self, fd, path):
+        if fd not in self.positions:
+            return True
+        self.sequential.pop(fd, None)
+        if path not in self.sources or self.positions.pop(fd) != len(self.sources[path]):
+            return False
+        self.finished.add(path)
+        return True
+
+    def complete(self, mode):
+        return (self.metadata == self.locks.keys() and self.finished == self.sources.keys()
+                and not self.positions and self.written == len(self.stdout) > 0
+                and self.terminal == (1 if mode == "text" else 0))
+
+
+def trace_events(trace, cwd="/tmp/demo", *, preview=None, coverage=None):
     """Reduce private Linux events to coverage and policy bits."""
+    status = 5 if preview else 0
+    ancestors = {"/", "/tmp", "/tmp/demo", cwd} if preview else set()
+    probes = set()
     started, ended, expected = set(), set(), set()
     reads, lists = set(), set()
     signalled = set()
@@ -144,7 +235,10 @@ def trace_events(trace, cwd="/tmp/demo"):
             invocation = ('execve("/tmp/forge", ["/tmp/forge", "discover", "--repo", '
                           '"demo/app=/tmp/demo/app", "--repo", "demo/api=/tmp/demo/api", '
                           '"--format", "json"], ')
-            if call.startswith(invocation) and call.endswith("/* 0 vars */) = 0"):
+            if preview:
+                invocation = 'execve("/tmp/forge", ' + json.dumps(["/tmp/forge", *preview]) + ', '
+            if call.startswith(invocation) and re.fullmatch(
+                    r"0x[0-9a-f]+ /\* 0 vars \*/\) += 0", call[len(invocation):]):
                 continue
             gap = True
         if op in {"read", "pread64", "getdents64", "fstat", "fcntl", "close", "write"}:
@@ -162,9 +256,9 @@ def trace_events(trace, cwd="/tmp/demo"):
                         re.fullmatch(rf"/proc/{leader}/(auxv|mountinfo|cgroup)", target)):
                     unexpected = True
                 continue
-        if call == "+++ exited with 0 +++":
+        if call == f"+++ exited with {status} +++":
             ended.add(pid)
-        elif op == "exit_group" and call.startswith("exit_group(0)"):
+        elif op == "exit_group" and call.startswith(f"exit_group({status})"):
             exited = True
         elif op in {"exit_group", "exit"} or call.startswith("+++ exited with "):
             gap = True
@@ -186,12 +280,20 @@ def trace_events(trace, cwd="/tmp/demo"):
                 gap |= base != cwd
             elif descriptors.get(directory) != base:
                 gap = True
-            path = name if name.startswith("/") else base if name == "." else base + "/" + name
+            path = name if name.startswith("/") else base if name == "." else base.rstrip("/") + "/" + name
+            if (preview and op == "openat" and base in {*ROOTS, cwd} and name == ".tforge"
+                    and ABSENT.fullmatch(flags)):
+                probes.add(base)
+                continue
             if ".." in path.split("/") or " = -1 " in flags:
                 unexpected = True
             elif op == "openat":
                 modes = set(flags.partition(")")[0].split("|"))
-                if not (selected(path) or path in RUNTIME) or "O_RDONLY" not in modes or modes - {
+                if path in ancestors and flags.partition(")")[0] != DIRECTORY:
+                    unexpected = True
+                if preview and "O_DIRECTORY" in modes and "O_NOFOLLOW" in modes:
+                    modes.remove("O_DIRECTORY")
+                if not (selected(path) or path in RUNTIME or path in ancestors) or "O_RDONLY" not in modes or modes - {
                     "O_RDONLY", "O_CLOEXEC", "O_NOFOLLOW", "O_NOCTTY", "O_NONBLOCK"
                 }:
                     unexpected = True
@@ -204,7 +306,11 @@ def trace_events(trace, cwd="/tmp/demo"):
                 else:
                     gap |= result[1] in descriptors
                     descriptors[result[1]] = resolved
-            elif not selected(path) and path not in {"/", "/tmp", "/tmp/demo"}:
+                    if preview and coverage and resolved in coverage.sources:
+                        coverage.positions[result[1]] = 0
+            elif preview and coverage and not coverage.stat(path, flags):
+                gap = True
+            elif not selected(path) and path not in {"/", "/tmp", "/tmp/demo"} | ancestors:
                 unexpected = True
         elif op in {"read", "pread64", "getdents64"}:
             match = re.match(r"\w+\(\d+<([^>]+)>,.* = (\d+)$", call)
@@ -213,19 +319,29 @@ def trace_events(trace, cwd="/tmp/demo"):
                 continue
             path, count = match.groups()
             if selected(path):
+                if preview and coverage and op != "getdents64":
+                    gap |= not coverage.transfer(number, path, op, call)
                 if int(count):
                     (lists if op == "getdents64" else reads).add(path)
             elif op == "getdents64" or not (
                 path in RUNTIME or re.fullmatch(rf"/proc/{leader}/(auxv|mountinfo|cgroup)", path)
             ):
                 unexpected = True
+        elif preview and preview[-1] == "text" and re.fullmatch(
+                r"ioctl\(1</tmp/out>, TCGETS, 0x[0-9a-f]+\) += -1 ENOTTY \(Not a tty\)", call):
+            if coverage:
+                coverage.terminal += 1
         elif op == "write" and call.startswith("write(1</tmp/out>,"):
+            if preview and coverage:
+                gap |= not coverage.transfer(number, target, op, call)
             output |= bool(re.search(r" = [1-9]\d*$", call))
         elif op == "mmap" and "MAP_ANONYMOUS" in call and ", -1, 0)" in call:
             continue
         elif op in {"close", "fstat"}:
             unexpected |= not call.endswith(" = 0")
             if op == "close":
+                if preview and coverage:
+                    gap |= not coverage.close(number, target)
                 del descriptors[number]
         elif op in {"epoll_create1", "eventfd2"}:
             created = re.search(r" = (\d+)<(anon_inode:\[eventpoll\]|\{eventfd-count=.*\})>$", call)
@@ -247,7 +363,7 @@ def trace_events(trace, cwd="/tmp/demo"):
                     # Go probes regular files for pollability. Linux refuses this.
                     gap |= descriptors.get(watched[1]) != watched[2]
                     unexpected |= not call.endswith(" = -1 EPERM (Operation not permitted)")
-                    unexpected |= not (selected(watched[2]) or watched[2] == f"/proc/{leader}/auxv")
+                    unexpected |= not (selected(watched[2]) or watched[2] in ancestors or watched[2] == f"/proc/{leader}/auxv")
             elif " = -1 " in call and " = -1 EINTR " not in call:
                 unexpected = True
         elif op == "fcntl" and re.search(r", F_(GETFD|GETFL|SETFL)\b", call):
@@ -267,4 +383,9 @@ def trace_events(trace, cwd="/tmp/demo"):
     unexpected |= not signalled <= expected
     complete = (not gap and observed_cwd and started == ended == expected and exited and output
                 and set(ROOTS) <= lists and {ROOTS[0]+"/Api.csproj", ROOTS[1]+"/web/package.json"} <= reads)
+    if preview:
+        complete &= (coverage is not None and coverage.complete(preview[-1])
+                     and probes == {*ROOTS, cwd}
+                     and {ROOTS[1]+"/tools", ROOTS[1]+"/web"} <= lists
+                     and {ROOTS[1]+"/"+name for name in ("go.mod", "tools/go.mod", "mise.toml")} <= reads)
     return complete, unexpected
