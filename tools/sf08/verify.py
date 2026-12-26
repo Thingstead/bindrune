@@ -186,11 +186,12 @@ def missing_package(code, stderr):
 CONTROLS = ["socket SIGSYS", "connect SIGSYS", "missing vendor rejected"]
 
 
-PACKAGES = ("approval", "catalog", "cli", "conventions", "discovery", "discovery/goreader",
+INTERNAL = ("approval", "catalog", "cli", "conventions", "discovery", "discovery/goreader",
             "discovery/misereader",
             "engineering", "explain", "fjord/homebrew", "knowledge", "ravn/readiness",
             "recovery", "transport/mcp", "workspace")
-PACKAGES += ("onboarding", "presets", "reconciliation", "review", "rune", "terminal", "transaction")
+INTERNAL += ("onboarding", "presets", "reconciliation", "review", "rune", "terminal", "transaction")
+PACKAGES = tuple("internal/" + name for name in INTERNAL) + ("tools/sf30/terminal",)
 DEMO = dict(helpForms=6, discovery="mixed and override", explanation="matched and unrelated",
             mcp="legacy and modern parity and sibling refusal",
             recall=["unbound", "confirmed", "changed", "missing"])
@@ -203,7 +204,7 @@ def test_evidence(lines):
     for line in lines:
         if re.fullmatch(r"\?\s+github\.com/Thingstead/thingstead-forge/cmd/thingstead-forge\s+\[no test files\]", line):
             continue
-        match = re.fullmatch(r"ok\s+github\.com/Thingstead/thingstead-forge/internal/(\S+)\s+[0-9]+\.[0-9]+s", line)
+        match = re.fullmatch(r"ok\s+github\.com/Thingstead/thingstead-forge/(\S+)\s+[0-9]+\.[0-9]+s", line)
         check(match, "unexpected or cached test result")
         names.append(match[1])
     check(sorted(names) == sorted(PACKAGES), "missing or repeated test package")

@@ -15,14 +15,18 @@ class Integrity(unittest.TestCase):
         packages = command("go", "list", "-mod=readonly", "-f",
                            "{{if or .TestGoFiles .XTestGoFiles}}{{.ImportPath}}{{end}}", "./...",
                            env=dict(ENV, GOOS="linux", GOARCH="amd64", CGO_ENABLED="0"))
-        prefix = "github.com/Thingstead/thingstead-forge/internal/"
-        self.assertIn("approval", v.PACKAGES)
+        prefix = "github.com/Thingstead/thingstead-forge/"
+        self.assertIn("internal/approval", v.PACKAGES)
+        self.assertIn("tools/sf30/terminal", v.PACKAGES)
         self.assertCountEqual(packages.splitlines(), [prefix + name for name in v.PACKAGES])
 
     def test_offline_evidence_requires_exact_fresh_results(self):
-        prefix = "ok\tgithub.com/Thingstead/thingstead-forge/internal/"
+        prefix = "ok\tgithub.com/Thingstead/thingstead-forge/"
         results = [f"{prefix}{name}\t0.100s" for name in v.PACKAGES]
         v.test_evidence(list(reversed(results)))
+        for wrong in ("internal/terminal", "internal/tools/sf30/terminal", "tools/other/terminal"):
+            with self.subTest(substitution=wrong), self.assertRaises(RuntimeError):
+                v.test_evidence([line.replace("tools/sf30/terminal", wrong) for line in results])
         for i, name in enumerate(v.PACKAGES):
             others = results[:i] + results[i + 1:]
             with self.subTest(missing=name), self.assertRaisesRegex(RuntimeError, "missing or repeated"):
@@ -157,7 +161,7 @@ class Freeze(unittest.TestCase):
         report = dict(revision=revision, target=v.TARGET, assets=pins, cleanup="ok",
                       rehearsal=False, frozen=False, publication=False, cases=v.CASES,
                       variants=["clean", "hooks", "rebuilt"], controls=v.CONTROLS,
-                      tests=[f"ok  \tgithub.com/Thingstead/thingstead-forge/internal/{pkg}\t1.000s"
+                      tests=[f"ok  \tgithub.com/Thingstead/thingstead-forge/{pkg}\t1.000s"
                              for pkg in v.PACKAGES], demo=v.DEMO, distribution="c"*64, contributor="d"*64)
         raw = encode(report)
         self.assertEqual(v.freeze(raw, v.sha(raw), revision, pins)["evidenceSha256"], v.sha(raw))

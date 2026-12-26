@@ -117,3 +117,46 @@ remain separate reference inputs. No interactive session, automated
 overlay, worker proof, extended fixture or piped confirmation is supplied.
 Cases 15–20 and independent qualification remain outstanding. Reverse
 the controller, shared adapter changes, tests and this section together.
+
+## SF-30B · Decline before inspection
+
+For case 18, use the same pinned offline Linux ARM64 image and Go 1.26.12.
+Build the public subject from 5c66f46f7626e2c753523dddf46c25bbdf62616c.
+This checkpoint has the same CLI sources. Build the
+[terminal controller](../../../tools/sf30/terminal/main_linux.go) from
+this checkout. Run only through the [refusal harness](../../../tools/sf30/decline.py).
+
+```sh
+python3 -m unittest tools.sf30.test_decline tools.sf30.test_preview tools.sf30.test_observer
+scratch=$(mktemp -d)
+(
+  export GOOS=linux GOARCH=arm64 CGO_ENABLED=0 GOTOOLCHAIN=local GOWORK=off GOPROXY=off
+  go build -trimpath -buildvcs=false -o "$scratch/forge" ./cmd/thingstead-forge
+  go build -trimpath -buildvcs=false -o "$scratch/terminal" ./tools/sf30/terminal
+)
+python3 -m tools.sf30.decline "$scratch/forge" "$scratch/terminal" "$scratch/first"
+python3 -m tools.sf30.decline "$scratch/forge" "$scratch/terminal" "$scratch/repeat"
+```
+
+The controller opens a fresh PTY in each layout and binding order. It sends
+only Enter after matching the complete expected screen, default decline
+and ready marker. It withholds input on a mismatch or queued extra frame.
+The observer checks terminal syscall start and completion order across
+threads, terminal transitions, cancellation diagnostic,
+exit 130 and runtime reads. The controller separately checks restored settings
+and file flags. Its receipt binds the fresh trial challenge and exact
+argument order. Forge receives only its public arguments. Require the
+matching receipt, both calibration traces, unchanged
+snapshots and no checkout access, even if denied. The shell captures the
+receipt outside the workspace. Keep the raw stores private.
+
+On Linux, run `go test ./tools/sf30/terminal` with disposable PTYs
+available. The tests use synthetic screens and check altered echo and
+file flags. Runtime coverage checks the presence of reads for each
+expected path. Scheduler-dependent read counts may vary.
+
+The Linux PTY identity, syscall shapes and runtime files are specific to
+this image and executable. A mismatch withholds the result. This is a
+development rehearsal with trusted tooling. Independent qualification,
+post-diff cancellation and trusted overlay parity remain open. Withdraw
+the refusal controller, tests, adapter changes and this section to reverse.

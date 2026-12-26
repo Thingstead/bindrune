@@ -57,11 +57,17 @@ status=0
 (
   cd "$work" || exit 125
   pwd -P > /tmp/cwd
+  challenge=$3
   shift 4
   if test "$#" = 0; then
     set -- discover --repo demo/app=/tmp/demo/app --repo demo/api=/tmp/demo/api --format json
   fi
-  trace candidate /tmp/forge "$@"
+  if [ "$1" = decline ]; then
+    shift
+    env -i /tmp/terminal "$challenge" "$@" </dev/null
+  else
+    trace candidate /tmp/forge "$@"
+  fi
 ) >out 2>err || status=$?
 printf '%s\n' "$status" >status
 # Preserve the subject evidence even if later collection is incomplete.
@@ -71,4 +77,10 @@ closing=0
 calibrate after || closing=$?
 printf '%s\n' "$closing" >closing
 sha256sum post.source post.state post.destination after closing >>seal || :
-tar cf - before candidate after pre.* post.* out err status environment binding cwd seal closing
+if [ "${5:-}" = decline ]; then
+  sha256sum restored >>seal || :
+  set -- restored
+else
+  set --
+fi
+tar cf - before candidate after pre.* post.* out err status environment binding cwd seal closing "$@"
