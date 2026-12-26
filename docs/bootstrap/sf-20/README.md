@@ -6,10 +6,45 @@
 
 **Read-only preview from source.** On macOS and Linux, supply an existing
 destination without .tforge, a name and explicit repository bindings.
-Use JSON or redirect text output. With terminal input and output, text
-returns incomplete (4) before inspection until guided review is connected.
-No reply is consumed from stdin. Bare init requires explicit inputs in
-this increment. Existing discover, explain, recall and MCP queries are unchanged.
+With standard input and output on the same terminal, text mode starts
+guided review. JSON and redirected text stay noninteractive and consume
+no reply. Bare init still requires explicit inputs. Existing discover,
+explain, recall and MCP queries are unchanged.
+
+## Guided preview
+
+From a parent containing two selected checkouts, try
+
+```sh
+thingstead-forge init --workspace . --name demo --repo demo/app=app --repo demo/api=api
+```
+
+1. Check the destination and every selected root. Enter defaults to
+   cancellation before inspection. Use Tab then Enter to inspect.
+2. If web has competing locks, use E for evidence and Escape to return.
+   Choose a manager for web or defer for a needs-decision preview (5).
+3. Press D to see the proposed files. Use terminal scrollback to review
+   the complete text. Press A from the diff to open the finish prompt.
+4. Enter cancels by default. Select Finish preview to refresh and compare
+   the plan. No files are written. A changed plan requires a new review.
+
+Wait for `Ready >` after the complete screen. Earlier answers are discarded.
+Use Tab, arrows, numbers and Enter, one key at a time. Press ? for help.
+Escape closes help and evidence, or cancels from the diff. Ctrl+C cancels
+before completion (130). If you repeat a numbered answer, press Enter when asked to confirm it.
+For repeated Enter, move focus or use a number. The terminal waits up to
+250 ms between arrow bytes to distinguish them from Escape. Batched or
+malformed input can end the session. Use explicit `--format json` for automation.
+The [terminal check](../../../tools/check_guided.py) uses disposable
+fixtures on macOS or Linux. Run it with a locally built trusted executable.
+
+```sh
+scratch=$(mktemp -d)
+go build -o "$scratch/forge" ./cmd/thingstead-forge
+uv run --frozen python tools/check_guided.py "$scratch/forge"
+```
+
+## Policy and readiness
 
 Built-in policy version 1 allows bun, npm, pnpm and yarn without choosing a
 favorite. Its pin covers the compact, sorted JSON object
@@ -115,9 +150,9 @@ and returns the reviewed preview only if it still matches. No write
 request or approval is issued. JSON and redirected text never prompt.
 
 A checkout, environment variable, piped answer or sample plan cannot supply
-a trusted choice. Only the simulated guided host accepts a fresh session choice.
+a trusted choice. The guided preview accepts fresh choices only within the current session.
 Using an existing workspace requires separate verification of provenance
-and ownership. Verified worker inputs, a real terminal host and [independent qualification](../sf-30/handoff.md) remain pending.
+and ownership. Verified worker inputs and [independent qualification](../sf-30/handoff.md) remain pending.
 
 A refresh compares local Go workspace digests and the repository and path
 of each go.sum marker. Changing only go.sum contents has no effect. These
