@@ -1,4 +1,4 @@
-"""Linux grading for the pinned discovery and unresolved init rehearsals."""
+"""Linux grading for the pinned discovery, refusal and unresolved init rehearsals."""
 from dataclasses import dataclass
 from hashlib import sha256
 import json
@@ -32,31 +32,36 @@ class Observation:
 
 
 def calls(trace):
-    """Rejoin interleaved strace calls per thread, preserving trace gaps."""
+    for pid, call, _, _ in intervals(trace):
+        yield pid, call
+
+
+def intervals(trace):
+    """Rejoin calls in completion order without losing their starting line."""
     pending = {}
-    for line in trace.splitlines():
+    end = 0
+    for end, line in enumerate(trace.splitlines(), 1):
+        start = end
         fields = line.split(None, 1)
         if len(fields) != 2 or not fields[0].isdigit():
-            yield "", "gap"
+            yield "", "gap", start, end
             continue
         pid, call = fields
         if pid in pending and not call.startswith("<... "):
-            yield pid, "gap"
+            yield pid, "gap", start, end
         if call.startswith("<... "):
             resumed = re.fullmatch(r"<\.\.\. (\w+) resumed>(.*)", call)
-            start = pending.pop(pid, "")
-            if not resumed or not start.startswith(resumed[1] + "("):
-                yield pid, "gap"
+            prefix, start = pending.pop(pid, ("", end))
+            if not resumed or not prefix.startswith(resumed[1] + "("):
+                yield pid, "gap", start, end
                 continue
-            call = start + resumed[2]
+            call = prefix + resumed[2]
         if call.endswith("<unfinished ...>"):
-            if pid in pending:
-                yield pid, "gap"
-            pending[pid] = call.removesuffix("<unfinished ...>").rstrip()
+            pending[pid] = call.removesuffix("<unfinished ...>").rstrip(), start
         else:
-            yield pid, call
+            yield pid, call, start, end
     if pending or not trace.endswith("\n"):
-        yield "", "gap"
+        yield "", "gap", end, end
 
 
 def controls(trace):
@@ -207,20 +212,25 @@ class PreviewCoverage:
                 and self.terminal == (1 if mode == "text" else 0))
 
 
-def trace_events(trace, cwd="/tmp/demo", *, preview=None, coverage=None):
+def trace_events(trace, cwd="/tmp/demo", *, preview=None, coverage=None, refusal=None):
     """Reduce private Linux events to coverage and policy bits."""
-    status = 5 if preview else 0
+    status = 130 if refusal else 5 if preview else 0
     ancestors = {"/", "/tmp", "/tmp/demo", cwd} if preview else set()
     probes = set()
     started, ended, expected = set(), set(), set()
     reads, lists = set(), set()
+    runtime_reads = set()
     signalled = set()
     descriptors = {"0": "/dev/null<char 1:3>", "1": "/tmp/out", "2": "/tmp/err"}
+    if refusal:
+        # All stdio activity must match the ordered terminal protocol.
+        descriptors.clear()
     polls, counters = set(), set()
     observed_cwd = False
     gap = unexpected = exited = output = False
     leader = None
-    for pid, call in calls(trace):
+    terminal_end = 0
+    for pid, call, start, end in intervals(trace):
         if call == "gap":
             gap = True
             continue
@@ -241,6 +251,12 @@ def trace_events(trace, cwd="/tmp/demo", *, preview=None, coverage=None):
                     r"0x[0-9a-f]+ /\* 0 vars \*/\) += 0", call[len(invocation):]):
                 continue
             gap = True
+        if refusal and refusal.consume(call):
+            # Terminal operations are sequential across thread migrations.
+            # Runtime activity may overlap them without advancing this boundary.
+            gap |= start <= terminal_end
+            terminal_end = end
+            continue
         if op in {"read", "pread64", "getdents64", "fstat", "fcntl", "close", "write"}:
             fd = re.match(r"\w+\((\d+)<(.+?)>(?:,|\))", call)
             if not fd or " = -1 " in call:
@@ -281,6 +297,10 @@ def trace_events(trace, cwd="/tmp/demo", *, preview=None, coverage=None):
             elif descriptors.get(directory) != base:
                 gap = True
             path = name if name.startswith("/") else base if name == "." else base.rstrip("/") + "/" + name
+            if refusal and (op != "openat" or path not in RUNTIME):
+                # Even a denied probe of a selected root is premature.
+                unexpected = True
+                continue
             if (preview and op == "openat" and base in {*ROOTS, cwd} and name == ".tforge"
                     and ABSENT.fullmatch(flags)):
                 probes.add(base)
@@ -318,6 +338,8 @@ def trace_events(trace, cwd="/tmp/demo", *, preview=None, coverage=None):
                 unexpected = True
                 continue
             path, count = match.groups()
+            if refusal and int(count):
+                runtime_reads.add(path.replace(f"/proc/{leader}/", "/proc/self/"))
             if selected(path):
                 if preview and coverage and op != "getdents64":
                     gap |= not coverage.transfer(number, path, op, call)
@@ -327,11 +349,11 @@ def trace_events(trace, cwd="/tmp/demo", *, preview=None, coverage=None):
                 path in RUNTIME or re.fullmatch(rf"/proc/{leader}/(auxv|mountinfo|cgroup)", path)
             ):
                 unexpected = True
-        elif preview and preview[-1] == "text" and re.fullmatch(
+        elif not refusal and preview and preview[-1] == "text" and re.fullmatch(
                 r"ioctl\(1</tmp/out>, TCGETS, 0x[0-9a-f]+\) += -1 ENOTTY \(Not a tty\)", call):
             if coverage:
                 coverage.terminal += 1
-        elif op == "write" and call.startswith("write(1</tmp/out>,"):
+        elif not refusal and op == "write" and call.startswith("write(1</tmp/out>,"):
             if preview and coverage:
                 gap |= not coverage.transfer(number, target, op, call)
             output |= bool(re.search(r" = [1-9]\d*$", call))
@@ -381,7 +403,12 @@ def trace_events(trace, cwd="/tmp/demo", *, preview=None, coverage=None):
             # Includes denied attempts, non-thread children and unknown syscalls.
             unexpected = True
     unexpected |= not signalled <= expected
-    complete = (not gap and observed_cwd and started == ended == expected and exited and output
+    lifetime = not gap and observed_cwd and started == ended == expected and exited
+    if refusal:
+        # The pinned Go runtime keeps cpu.max open for scheduler updates.
+        runtime = runtime_reads == RUNTIME and list(descriptors.values()) == ["/sys/fs/cgroup/cpu.max"]
+        return lifetime and runtime and refusal.complete(), unexpected
+    complete = (lifetime and output
                 and set(ROOTS) <= lists and {ROOTS[0]+"/Api.csproj", ROOTS[1]+"/web/package.json"} <= reads)
     if preview:
         complete &= (coverage is not None and coverage.complete(preview[-1])

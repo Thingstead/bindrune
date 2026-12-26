@@ -39,7 +39,7 @@ def prepare(binary, fixture):
     return pack(binary, fixture)
 
 
-def pack(binary, fixture):
+def pack(binary, fixture, *, terminal=None):
     require(digest(fixture) == FIXTURE)
     workspace = json.loads(fixture)
     require(workspace["bindings"] == {"demo/api": "api", "demo/app": "app"})
@@ -51,6 +51,8 @@ def pack(binary, fixture):
             archive.addfile(member, io.BytesIO(raw))
 
         put("forge", binary, 0o500)
+        if terminal is not None:
+            put("terminal", terminal, 0o500)
         for name, text in workspace["files"].items():
             parts = name.split("/")
             require(parts[0] in {"api", "app", "private"} and not set(parts) & {"", ".", ".."})
@@ -116,17 +118,17 @@ def verify_opening(files, nonce, layout, before, pin=BINARY):
     require(files["binding"] == expected and files["before"] == before)
 
 
-def phase_hashes(files):
-    return "".join(f"{digest(files[k])}  {k}\n" for k in PHASES).encode()
+def phase_hashes(files, extra=()):
+    return "".join(f"{digest(files[k])}  {k}\n" for k in (*PHASES, *extra)).encode()
 
 
-def bound(files, layout, pin=BINARY):
+def bound(files, layout, pin=BINARY, *, extra=()):
     header = files["binding"].split()
     if len(header) != 4 or not re.fullmatch(rb"[0-9a-f]{32}", header[0]):
         return False
     if header[1:] != [layout.encode(), WORK[layout].encode(), pin.encode()]:
         return False
-    return (files["seal"] == phase_hashes(files) and files["before"] != files["after"]
+    return (files["seal"] == phase_hashes(files, extra) and files["before"] != files["after"]
             and files["cwd"] == (WORK[layout] + "\n").encode())
 
 

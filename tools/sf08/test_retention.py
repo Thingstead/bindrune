@@ -26,7 +26,7 @@ class Retention(unittest.TestCase):
             revision=self.revision, target=verify.TARGET, rehearsal=True, frozen=False,
             publication=False, cleanup="ok", cases=verify.CASES, controls=verify.CONTROLS,
             variants=["clean", "hooks", "rebuilt"], demo=verify.DEMO,
-            tests=[f"ok\tgithub.com/Thingstead/thingstead-forge/internal/{p}\t0.001s"
+            tests=[f"ok\tgithub.com/Thingstead/thingstead-forge/{p}\t0.001s"
                    for p in verify.PACKAGES],
             assets=verify.snapshot(self.root / "candidate"), contributor="e" * 64,
             distribution=verify.parse(self.inputs["qualification.json"])["cliSHA256"])
