@@ -44,7 +44,7 @@ capture() {
 uname -srvm > environment
 stat -f -c %T . >> environment
 sha256sum /usr/bin/strace >> environment
-# The host validates the actual opening trace before releasing discovery.
+# The host validates the actual opening trace before releasing the subject.
 printf '%s %s %s %s\n' "$3" "$2" "$work" "$1" >binding
 calibrate before
 capture pre
@@ -57,8 +57,11 @@ status=0
 (
   cd "$work" || exit 125
   pwd -P > /tmp/cwd
-  trace candidate /tmp/forge discover --repo demo/app=/tmp/demo/app \
-    --repo demo/api=/tmp/demo/api --format json
+  shift 4
+  if test "$#" = 0; then
+    set -- discover --repo demo/app=/tmp/demo/app --repo demo/api=/tmp/demo/api --format json
+  fi
+  trace candidate /tmp/forge "$@"
 ) >out 2>err || status=$?
 printf '%s\n' "$status" >status
 # Preserve the subject evidence even if later collection is incomplete.

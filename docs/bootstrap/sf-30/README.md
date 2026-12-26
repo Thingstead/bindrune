@@ -80,3 +80,40 @@ qualification. The fixed fixture clock applies to synthetic inputs.
 Discovery does not exercise onboarding choices. SF-30B needs its own
 public planner evidence. Withdraw the local tools and this section to
 reverse. No CI job or runtime dependency is added.
+
+## SF-30B · Redirected preview comparison
+
+Use Python 3.11+ and the same offline prerequisites as A. Build from
+11a3d00b1165b347fd9bc50c93dc5174b56571bf with Go 1.26.12. The
+[stream controller](../../../tools/sf30/streams.py) pins the Linux ARM64
+executable separately from discovery. Use a fresh private store each time.
+
+```sh
+python3 -m unittest tools.sf30.test_observer tools.sf30.test_preview
+scratch=$(mktemp -d)
+GOOS=linux GOARCH=arm64 CGO_ENABLED=0 GOTOOLCHAIN=local GOWORK=off GOPROXY=off \
+  go build -trimpath -buildvcs=false -o "$scratch/forge" ./cmd/thingstead-forge
+python3 -m tools.sf30.streams "$scratch/forge" "$scratch/private"
+```
+
+Each layout, repository order and format gets a new calibrated container.
+The observer checks the exact public invocation, directory traversal,
+absent .tforge probes, both no-follow lockfile metadata checks, full
+fixture reads per descriptor, exit 5 and unchanged snapshots. Text must
+show the redirected terminal probe. JSON must omit it. Successful stdout
+writes must account for the entire capture. The trace checks up to 256
+visible bytes per transfer and the comparator checks the complete output.
+The environment record must identify Linux ARM64, tmpfs and the pinned
+tracer. The [comparator](../../../tools/sf30/preview.py) independently
+derives the unresolved public plan with the built-in v1 policy and unknown
+readiness. Require the canonical JSON line in both formats, with the exact
+plain summary in text mode. Keep raw evidence private. For preflight
+failures check the input pins and choose an unused directory. After a
+capture failure retain the partial store and start fresh.
+
+This rehearsal exercises the unresolved stream portion of cases 11–14.
+The original two-manager policy and [reviewed pnpm plan](../m15-shared/review-plan.json)
+remain separate reference inputs. No interactive session, automated
+overlay, worker proof, extended fixture or piped confirmation is supplied.
+Cases 15–20 and independent qualification remain outstanding. Reverse
+the controller, shared adapter changes, tests and this section together.
