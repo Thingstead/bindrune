@@ -19,13 +19,16 @@ func runInit(args []string, out, diag io.Writer) int {
 		io.WriteString(diag, refused(exit).Stderr)
 		return exit
 	}
-	// With two terminals inspection requires a separate confirmation. Until
-	// the guided host is connected, only explicit JSON can inspect in that mode.
+	var result reviewOutput
 	if in.Format == "text" && initTerminal(out) && initTerminal(os.Stdin) {
-		io.WriteString(diag, refused(4).Stderr)
-		return 4
+		result = guidedInit(in, os.Stdin, out)
+		if result.Stderr != "" {
+			guidedDiagnostic(diag, result.Stderr)
+		}
+		return result.Exit
+	} else {
+		result = runInitPreview(context.Background(), in, reviewHost{}, onboarding.BuiltinResources)
 	}
-	result := runInitPreview(context.Background(), in, reviewHost{}, onboarding.BuiltinResources)
 	if result.Stderr != "" {
 		io.WriteString(diag, result.Stderr)
 	}

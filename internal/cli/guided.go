@@ -12,7 +12,7 @@ import (
 	"github.com/Thingstead/thingstead-forge/internal/terminal"
 )
 
-// Internal composition seam for the SF-27 rehearsal. No public init route.
+// Review input shared by rehearsal and the public preview.
 type reviewInput struct {
 	Scope               review.Scope
 	Format              string
@@ -60,6 +60,7 @@ type reviewHost struct {
 	// listener, including on partial setup. observe must honor cancellation.
 	pending func(frame string, onKey func(string)) (stop func() error, err error)
 	width   int
+	columns func() int
 	linear  bool
 	offer   func(intent) handoffState
 }
@@ -267,6 +268,12 @@ func guide(ctx context.Context, s review.Session, h reviewHost) reviewOutput {
 	for {
 		if ctx.Err() != nil {
 			return refused(130)
+		}
+		if h.columns != nil {
+			h.width = h.columns()
+			if h.width <= 0 {
+				return refused(3)
+			}
 		}
 		key, repeat, err := h.readKey(ctx, screen.Render(h.width, h.linear))
 		if ctx.Err() != nil || key == "Ctrl+C" {
