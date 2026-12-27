@@ -180,3 +180,26 @@ func TestGuidedStalledDiff(t *testing.T) {
 		t.Fatalf("blocked diff: %v", err)
 	}
 }
+
+func TestGuidedCleanupPrecedence(t *testing.T) {
+	ctx, cancel := context.WithCancel(t.Context())
+	cancel()
+	tty := previewTTY{ctx: ctx}
+	for _, tc := range []struct {
+		name       string
+		result     reviewOutput
+		restoreErr error
+		exit       int
+	}{
+		{"pending or root cleanup", refused(3), nil, 3},
+		{"terminal restoration", refused(130), unix.EIO, 3},
+		{"incomplete", refused(4), nil, 130},
+		{"pending output", reviewOutput{Stdout: "preview"}, nil, 130},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			if got := tty.finish(tc.result, tc.restoreErr); got != refused(tc.exit) {
+				t.Fatalf("expected refusal %d, got exit %d", tc.exit, got.Exit)
+			}
+		})
+	}
+}

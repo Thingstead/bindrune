@@ -81,18 +81,23 @@ func guidedInit(in reviewInput, input *os.File, output io.Writer, source initSou
 		}, nil
 	}
 	in.InputTTY, in.OutputTTY = true, true
-	result = runInitPreview(ctx, in, h, source)
-	if restoreErr != nil {
+	result = previewWithSource(ctx, in, h, source)
+	return t.finish(result, restoreErr)
+}
+
+func (t *previewTTY) finish(result reviewOutput, restoreErr error) reviewOutput {
+	// A signal cannot mask an unsafe result from listener or root cleanup.
+	if restoreErr != nil || result.Exit == 3 {
 		return refused(3)
 	}
 	// The terminal is restored. Keep the final output cancellable by signal.
-	if result.Stdout != "" && ctx.Err() == nil {
-		if err := t.send(result.Stdout, false); err != nil && ctx.Err() == nil {
+	if result.Stdout != "" && t.ctx.Err() == nil {
+		if err := t.send(result.Stdout, false); err != nil && t.ctx.Err() == nil {
 			return refused(3)
 		}
 		result.Stdout = ""
 	}
-	if ctx.Err() != nil {
+	if t.ctx.Err() != nil {
 		return refused(130)
 	}
 	return result

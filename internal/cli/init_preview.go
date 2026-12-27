@@ -102,9 +102,9 @@ func bindInit(scope review.Scope) (*workspace.OnboardingScope, error) {
 	return workspace.BindOnboarding(scope.Destination, bindings)
 }
 
-// runInitPreview is the private composition root. The host supplies fresh
+// previewWithSource is the private composition root. The host supplies fresh
 // offline resources on each observation. It cannot supply a plan or a writer.
-func runInitPreview(ctx context.Context, in reviewInput, h reviewHost, resources initSource) (out reviewOutput) {
+func previewWithSource(ctx context.Context, in reviewInput, h reviewHost, resources initSource) (out reviewOutput) {
 	var roots *workspace.OnboardingScope
 	var choices []onboarding.ManagerSelection
 	// Only known evaluation ticks advance this session's high-water mark.
@@ -133,8 +133,12 @@ func runInitPreview(ctx context.Context, in reviewInput, h reviewHost, resources
 		if resources == nil {
 			return incomplete
 		}
-		r := resources()
-		if ctx.Err() != nil {
+		layout := "independent"
+		if roots.ParentDestination() {
+			layout = "parent"
+		}
+		r, ok := resources(ctx, initTarget{Workspace: s.Name, Layout: layout, Repositories: roots.IDs()})
+		if !ok || ctx.Err() != nil {
 			return incomplete
 		}
 		if r.Proofs.TimeKnown {

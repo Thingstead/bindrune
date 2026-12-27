@@ -78,7 +78,7 @@ Local ready   Deployment blocked
 					check(t, err)
 					check(t, wr.Close())
 					var out, diag bytes.Buffer
-					code := runInitWithSource(args, rd, &out, &diag, func() onboarding.Resources { return r })
+					code := runInitWithSource(args, rd, &out, &diag, fixtureSupplier(r).load)
 					left, err := io.ReadAll(rd)
 					check(t, err)
 					check(t, rd.Close())

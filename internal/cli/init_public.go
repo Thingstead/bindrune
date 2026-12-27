@@ -4,18 +4,12 @@ import (
 	"context"
 	"io"
 	"os"
-
-	"github.com/Thingstead/thingstead-forge/internal/onboarding"
 )
 
 const initUsage = "Usage: thingstead-forge init --workspace DIR --name ID --repo ID=DIR [--repo ID=DIR ...] [--format text|json]"
 
-// initSource is a trusted in-process supplier, called after scope binding.
-// Each call supplies fresh evaluation evidence and grants no write authority.
-type initSource func() onboarding.Resources
-
 func runInit(args []string, out, diag io.Writer) int {
-	return runInitWithSource(args, os.Stdin, out, diag, onboarding.BuiltinResources)
+	return runInitWithSource(args, os.Stdin, out, diag, builtinInitSource)
 }
 
 func runInitWithSource(args []string, stdin *os.File, out, diag io.Writer, source initSource) int {
@@ -35,7 +29,7 @@ func runInitWithSource(args []string, stdin *os.File, out, diag io.Writer, sourc
 		}
 		return result.Exit
 	} else {
-		result = runInitPreview(context.Background(), in, reviewHost{}, source)
+		result = previewWithSource(context.Background(), in, reviewHost{}, source)
 	}
 	if result.Stderr != "" {
 		io.WriteString(diag, result.Stderr)
