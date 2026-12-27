@@ -93,6 +93,73 @@ assessment requirements. Specify exact proof issuance binding before a
 proof-dependent operation. Keep the SF-31 fresh-maintainer trial pending
 until someone independent can reproduce it.
 
+## D26 and D38 offline handoff
+
+**Architectural direction accepted for specification · 27 December 2026 · @jwill824**
+
+[Proposal #161](https://github.com/Thingstead/thingstead-forge/issues/161)
+· [Lead disposition](https://github.com/Thingstead/thingstead-forge/issues/161#issuecomment-8109846431)
+· [Reviewed main revision](https://github.com/Thingstead/thingstead-forge/tree/64b8a692e34e05c7fa1e2af2b71e13bcedcabaa1)
+
+This supplements the original decisions. **Implementation and production
+activation remain deferred.** No new file access, trust source, public
+option, format, host or runtime permission is approved.
+
+- [D26](D26-workspace-adoption.md) · Specify explicit, authenticated
+  offline inputs for read-only preview. Bind the selected roots anew and
+  preserve inspection consent. Distinguish an intentionally fresh choice
+  from a required review. Never replace a failed review with a prompt,
+  cached preview or built-in defaults.
+- [D38](D38-go-boundaries.md) · Keep authentication at the CLI edge and
+  one Go planner in process. Rune resolves practices. Ravn evaluates
+  independently verified evidence for each workload. Neither a review nor
+  readiness grants permission to write or execute.
+
+**Solo review and rationale.** The lead used the
+[solo-maintainer process](../../GOVERNANCE.md#solo-maintainer-process)
+after publication. Repository records showed one maintainer and no other
+contributors. No objections were recorded. The built-in source cannot
+carry a prior review into a fresh invocation. No existing host demonstrated
+both authorities. A live service would require connectivity and additional
+permissions. Explicit offline selection preserves local operation but
+requires independent provisioning and freshness checks. Existing callers
+need no migration.
+
+**Independent assessment.** Native Codex code, security, QA and user
+acceptance advisors reviewed the proposal and baseline evidence. All
+supported the direction and identified unresolved requirements. Separate
+synthetic probes on the reviewed revision found equal pnpm plans from
+different prompt sequences in both layouts. Empty required choices
+returned incomplete (4). Advancing the clock one tick without refreshing
+revocation evidence blocked local readiness while preserving practice
+inputs. The proposed selector was rejected as unknown (2). These checks
+cover existing behavior only. No production issuer or independently
+observed public handoff was qualified.
+
+**Deferred requirements.** Before implementing the affected contract,
+resolve and independently review all of the following.
+
+1. Define the bounded read set, input format, authorized locations and
+   identity checks. Specify how a fresh process obtains independent trust
+   anchors, current time, revocation status and rollback protection.
+2. Distinguish failure to obtain a required source from a valid report of
+   missing worker proof. Keep [D29](D29-readiness.md) offline and synthetic.
+   Reopen before live checks, enrollment or routing changes.
+3. Specify pre-read disclosure, authenticated intent, mismatch refusal and
+   redacted error precedence. Reopen [D33](D33-review.md) for changed
+   consent semantics, new clients or unattended commands.
+4. Account for every additional read through teardown. Reopen
+   [D36](D36-qualification.md) before changing observer semantics, evidence
+   version or target. Keep [SF-30B](../bootstrap/sf-30/handoff.md) cases
+   15–17 and 20 pending and SF-30C gated. Production activation requires
+   separate approval.
+
+Keep #161 open for feedback through at least 3 January 2027 at 02:26:23 UTC
+and consider later feedback. The original December invitations remain
+in force. Reopen on new evidence, especially if authority, freshness or
+isolation cannot be established. Withdrawal at this stage requires no
+runtime change.
+
 ## Still open
 
 Confirm the preferred SQLite candidate before production adoption. Evaluate isolation backends and the scheduler through the [two spikes](../SPIKES.md). Decide how to authenticate a shared installation, what role mappings to support, and which worker isolation guarantees are available on each OS. Determine recovery targets, retention periods and public package boundaries. Keep these choices provisional until evaluated.
