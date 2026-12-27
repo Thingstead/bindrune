@@ -168,7 +168,7 @@ even if deployment remains blocked.
 
 ## Reviewed inputs in the private preview host
 
-The [in-process supplier](../../../internal/cli/init_public.go) provides
+The [in-process supplier](../../../internal/cli/init_supplier.go) provides
 policy, preset and worker observations after scope binding. The trusted
 host may also supply [reviewed manager choices](../../../internal/onboarding/reviewed.go)
 for a named workspace and layout. The host is responsible for authenticating
@@ -191,7 +191,7 @@ the chosen manager.
 Run the following from a trusted checkout on macOS or Linux.
 
 ```sh
-go test -count=1 ./internal/cli -run '^TestTrustedInit'
+go test -count=1 ./internal/cli -run '^Test(TrustedInit|InitSupplier)'
 ```
 
 The tests supply synthetic reviewed resources. For the shared parent
@@ -202,3 +202,27 @@ no trusted choice source. The same competing locks there still require
 a decision (5). No external input format, write approval or worker
 dispatch is introduced. The [SF-30B handoff](../sf-30/handoff.md) still
 requires public entry-point observation against a reviewed supplier.
+
+### Supplier availability
+
+The private adapter requests reviewed practices and worker evidence
+separately after binding. Each source receives a cancellation context,
+workspace name, layout and sorted repository IDs. The host authenticates
+both sources and keeps returned values stable while the adapter copies
+them. Each observation requests fresh values, including edits and finish.
+
+A missing callback or failed read discards partial results and returns
+incomplete (4). The adapter checks cancellation after copying inputs,
+immediately before each callback, and before returning the snapshot.
+Both callbacks must check cancellation before starting work and stop
+promptly if cancelled while waiting.
+
+Cancellation during observation returns 130. An unsafe or unreadable
+result (3) takes precedence, including failures when stopping the pending
+input listener, restoring the terminal or closing the bound roots.
+Both outcomes withhold the pending preview. A successful read with a
+missing worker proof can still produce a preview with blocked readiness.
+No failure can select the built-in policy or reuse the last preview.
+The [installed entry point](../../../internal/cli/init_public.go) selects
+the built-in policy explicitly. Activation requires an accepted trusted
+host and separate public qualification.
