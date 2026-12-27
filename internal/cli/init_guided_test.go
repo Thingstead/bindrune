@@ -61,7 +61,7 @@ func TestGuidedRefusesNonTerminal(t *testing.T) {
 	check(t, err)
 	defer in.Close()
 	defer out.Close()
-	if got := guidedInit(reviewInput{}, in, out); got != refused(3) {
+	if got := guidedInit(reviewInput{}, in, out, nil); got != refused(3) {
 		t.Fatal(got)
 	}
 }

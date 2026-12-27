@@ -11,13 +11,12 @@ import (
 	"syscall"
 	"time"
 
-	"github.com/Thingstead/thingstead-forge/internal/onboarding"
 	"golang.org/x/sys/unix"
 )
 
 // Keep the terminal local to this preview. Never present scope on a
 // different terminal from the one that supplies inspection consent.
-func guidedInit(in reviewInput, input *os.File, output io.Writer) (result reviewOutput) {
+func guidedInit(in reviewInput, input *os.File, output io.Writer, source initSource) (result reviewOutput) {
 	out, ok := output.(*os.File)
 	if !ok {
 		return refused(3)
@@ -82,7 +81,7 @@ func guidedInit(in reviewInput, input *os.File, output io.Writer) (result review
 		}, nil
 	}
 	in.InputTTY, in.OutputTTY = true, true
-	result = runInitPreview(ctx, in, h, onboarding.BuiltinResources)
+	result = runInitPreview(ctx, in, h, source)
 	if restoreErr != nil {
 		return refused(3)
 	}

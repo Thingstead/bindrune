@@ -104,7 +104,7 @@ func bindInit(scope review.Scope) (*workspace.OnboardingScope, error) {
 
 // runInitPreview is the private composition root. The host supplies fresh
 // offline resources on each observation. It cannot supply a plan or a writer.
-func runInitPreview(ctx context.Context, in reviewInput, h reviewHost, resources func() onboarding.Resources) (out reviewOutput) {
+func runInitPreview(ctx context.Context, in reviewInput, h reviewHost, resources initSource) (out reviewOutput) {
 	var roots *workspace.OnboardingScope
 	var choices []onboarding.ManagerSelection
 	// Only known evaluation ticks advance this session's high-water mark.
@@ -148,6 +148,9 @@ func runInitPreview(ctx context.Context, in reviewInput, h reviewHost, resources
 			choices = append(choices, onboarding.ManagerSelection{Component: selected.Component, Manager: selected.Manager})
 		}
 		x, pin, err := onboarding.FreshPreview(roots, s.Name, r, choices)
+		if err == onboarding.ErrStaleReview {
+			return projection{stale: true}
+		}
 		if err == workspace.ErrInvalidBinding {
 			return projection{}
 		}

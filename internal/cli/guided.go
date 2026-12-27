@@ -193,6 +193,9 @@ func runReview(ctx context.Context, in reviewInput, h reviewHost) reviewOutput {
 		if ctx.Err() != nil {
 			return refused(130)
 		}
+		if p.stale {
+			return refused(6)
+		}
 		s, _ = review.Reduce(s, review.Result{Request: req, Snapshot: p.snapshot})
 		v = s.View()
 		if v.Phase == "stopped" {

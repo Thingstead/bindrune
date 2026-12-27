@@ -10,7 +10,15 @@ import (
 
 const initUsage = "Usage: thingstead-forge init --workspace DIR --name ID --repo ID=DIR [--repo ID=DIR ...] [--format text|json]"
 
+// initSource is a trusted in-process supplier, called after scope binding.
+// Each call supplies fresh evaluation evidence and grants no write authority.
+type initSource func() onboarding.Resources
+
 func runInit(args []string, out, diag io.Writer) int {
+	return runInitWithSource(args, os.Stdin, out, diag, onboarding.BuiltinResources)
+}
+
+func runInitWithSource(args []string, stdin *os.File, out, diag io.Writer, source initSource) int {
 	if len(args) == 1 && (args[0] == "--help" || args[0] == "-h") {
 		return writeInit(out, diag, initUsage+"\n", 0)
 	}
@@ -20,14 +28,14 @@ func runInit(args []string, out, diag io.Writer) int {
 		return exit
 	}
 	var result reviewOutput
-	if in.Format == "text" && initTerminal(out) && initTerminal(os.Stdin) {
-		result = guidedInit(in, os.Stdin, out)
+	if in.Format == "text" && initTerminal(out) && initTerminal(stdin) {
+		result = guidedInit(in, stdin, out, source)
 		if result.Stderr != "" {
 			guidedDiagnostic(diag, result.Stderr)
 		}
 		return result.Exit
 	} else {
-		result = runInitPreview(context.Background(), in, reviewHost{}, onboarding.BuiltinResources)
+		result = runInitPreview(context.Background(), in, reviewHost{}, source)
 	}
 	if result.Stderr != "" {
 		io.WriteString(diag, result.Stderr)
