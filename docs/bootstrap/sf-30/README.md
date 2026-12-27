@@ -204,3 +204,57 @@ exit 130, the diagnostic, the gate-specific restoration receipt and equal
 snapshots. Any unexpected attempt, including a denied write, fails the
 trial. The rehearsal grants no write authority or independent qualification.
 Withdraw the case 19 adapter changes and tests together to reverse.
+
+## SF-30-20 · Calibrate redirected stdin
+
+Use the public Linux ARM64 subject from main at
+`374a872ff125f2ccffe60bc2bc71771e00302119`, built with the guided
+terminal instructions above. Use the same offline image and fresh private
+stores. Keep each printed summary under separate trusted custody.
+
+```sh
+python3 -m tools.sf30.streams --pipes "$scratch/forge" "$scratch/pipes-first" > "$scratch/pipes-first.json"
+python3 -m tools.sf30.streams --pipes "$scratch/forge" "$scratch/pipes-repeat" > "$scratch/pipes-repeat.json"
+```
+
+The controller redirects stdout to a regular file and supplies an empty
+pipe or a single inert `yes` line before starting the subject. It never
+answers a prompt. For each layout and binding order, require identical
+canonical text previews, exit 5, empty stderr and unchanged snapshots.
+Check the pipe identity and read-only flags in the trace. After exit the
+controller hashes the unread bytes and binds them to the fresh challenge,
+variant and complete trace. A stdin read or prohibited attempt fails even
+if no bytes change. Missing evidence withholds the result.
+
+This calibration exercises the built-in policy with both web locks still
+unresolved. Case 20 requires a trusted source of the reviewed pnpm choice,
+policy and worker evidence, then the same comparison with the reviewed
+plan and exit 0. Keep the case open. Remove the pipe adapter, tests and
+this section together to reverse.
+
+### Verify a stored pipe run
+
+Before launch the controller records its own read-end identity in the
+private store. Both descriptor probes must match it. The descriptor
+check must finish before the read-only flag check starts. Both must
+finish before checkout inspection or preview output starts. Runtime
+activity may interleave. The receipt includes the private identity.
+Keep the identity and raw traces out of portable evidence.
+
+Use the original controller summary saved outside the store, under
+separate write protection. Replay from the same adapter revision.
+
+```sh
+python3 -m tools.sf30.streams --pipes --replay "$scratch/pipes-first.json" "$scratch/pipes-first"
+python3 -m tools.sf30.streams --pipes --replay "$scratch/pipes-repeat.json" "$scratch/pipes-repeat"
+```
+
+Replay checks all eight archives against both the local manifest bytes
+and the original trusted hashes. It never launches a subject. Someone
+able to replace the reference along with the store can regenerate both.
+A newly generated summary cannot authenticate an old run.
+
+Retain the private store on interruption. A blocked trial needs complete
+evidence and a fresh directory for a repeat. Investigate a failed trial
+before retrying. A known violation takes precedence over missing evidence.
+The diagnostic identifies the trial and stage without echoing raw input.

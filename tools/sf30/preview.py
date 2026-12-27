@@ -114,9 +114,14 @@ def public_reference(layout):
     return dict(plan, planDigest=_pin(plan))
 
 
-def matches_public(layout, text: Streams, machine: Streams) -> bool:
+def public_bytes(layout):
     plan = public_reference(layout)
     wire = json.dumps(plan, sort_keys=True, separators=(",", ":")).encode() + b"\n"
+    return _summary(plan) + wire, wire
+
+
+def matches_public(layout, text: Streams, machine: Streams) -> bool:
+    plain, wire = public_bytes(layout)
     return (all(type(s.status) is int and s.status == 5 and s.stderr == b""
                 for s in (text, machine))
-            and machine.stdout == wire and text.stdout == _summary(plan) + wire)
+            and machine.stdout == wire and text.stdout == plain)

@@ -224,7 +224,7 @@ class PreviewCoverage:
                 and self.terminal == (1 if mode == "text" else 0))
 
 
-def trace_events(trace, cwd="/tmp/demo", *, preview=None, coverage=None, refusal=None, fixture=None):
+def trace_events(trace, cwd="/tmp/demo", *, preview=None, coverage=None, refusal=None, fixture=None, pipe=None):
     """Reduce private Linux events to coverage and policy bits."""
     status = 130 if refusal else 5 if preview else 0
     ancestors = {"/", "/tmp", "/tmp/demo", cwd} if preview else set()
@@ -234,6 +234,8 @@ def trace_events(trace, cwd="/tmp/demo", *, preview=None, coverage=None, refusal
     runtime_reads = set()
     signalled = set()
     descriptors = {"0": "/dev/null<char 1:3>", "1": "/tmp/out", "2": "/tmp/err"}
+    pipe_fd = None
+    probe_end = ready_end = 0
     if refusal:
         # All stdio activity must match the ordered terminal protocol.
         descriptors.clear()
@@ -301,6 +303,22 @@ def trace_events(trace, cwd="/tmp/demo", *, preview=None, coverage=None, refusal
                 unexpected = True
                 continue
             number, target = fd.groups()
+            if pipe is not None and number == "0":
+                # Only Go's initial descriptor and read-only flag probes.
+                if (pipe_fd is None and re.fullmatch(r"pipe:\[[1-9][0-9]*\]", target)
+                        and re.fullmatch(r"fcntl\(0<[^>]+>, F_GETFD\) += 0", call)):
+                    pipe_fd = target
+                    probe_end = end
+                    gap |= target != pipe
+                elif (target == pipe_fd and not ready_end
+                      and re.fullmatch(r"fcntl\(0<[^>]+>, F_GETFL\) += 0 \(flags O_RDONLY\)", call)):
+                    gap |= start <= probe_end
+                    ready_end = end
+                else:
+                    unexpected = True
+                continue
+            if pipe is not None and ((number == "1" and op == "write") or selected(target) or target in ancestors):
+                gap |= not ready_end or start <= ready_end
             if refusal and (selected(target) or target in ancestors):
                 if not inspecting and not (op == "close" and cancelled and start > cancelled):
                     unexpected = True
@@ -344,6 +362,8 @@ def trace_events(trace, cwd="/tmp/demo", *, preview=None, coverage=None, refusal
             elif descriptors.get(directory) != base:
                 gap = True
             path = name if name.startswith("/") else base if name == "." else base.rstrip("/") + "/" + name
+            if pipe is not None and path not in RUNTIME:
+                gap |= not ready_end or start <= ready_end
             if inspecting and path not in RUNTIME:
                 coverage.checkout_end = end
                 if selected(path) and path not in coverage.sizes and name != ".tforge":
@@ -405,6 +425,8 @@ def trace_events(trace, cwd="/tmp/demo", *, preview=None, coverage=None, refusal
                 unexpected = True
         elif not refusal and preview and preview[-1] == "text" and re.fullmatch(
                 r"ioctl\(1</tmp/out>, TCGETS, 0x[0-9a-f]+\) += -1 ENOTTY \(Not a tty\)", call):
+            if pipe is not None:
+                gap |= not ready_end or start <= ready_end
             if coverage:
                 coverage.terminal += 1
         elif not refusal and op == "write" and call.startswith("write(1</tmp/out>,"):
@@ -437,7 +459,10 @@ def trace_events(trace, cwd="/tmp/demo", *, preview=None, coverage=None, refusal
                     unexpected |= watched[1] not in counters or not call.endswith(" = 0")
                 else:
                     # Go probes regular files for pollability. Linux refuses this.
-                    if refusal and (selected(watched[2]) or watched[2] in ancestors):
+                    checkout = selected(watched[2]) or watched[2] in ancestors
+                    if pipe is not None and checkout:
+                        gap |= not ready_end or start <= ready_end
+                    if refusal and checkout:
                         unexpected |= not inspecting or start <= phase_start
                         if inspecting:
                             coverage.checkout_end = end
@@ -461,6 +486,7 @@ def trace_events(trace, cwd="/tmp/demo", *, preview=None, coverage=None, refusal
             # Includes denied attempts, non-thread children and unknown syscalls.
             unexpected = True
     unexpected |= not signalled <= expected
+    gap |= pipe is not None and not ready_end
     lifetime = not gap and observed_cwd and started == ended == expected and exited
     if refusal:
         # The pinned Go runtime keeps cpu.max open for scheduler updates.

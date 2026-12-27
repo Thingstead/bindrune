@@ -119,9 +119,18 @@ def unpack_trial(raw):
     return files
 
 
+class OpeningMismatch(ValueError):
+    """Keep the untrusted archive available for failure-only grading."""
+
+    def __init__(self, files):
+        super().__init__("opening evidence mismatch")
+        self.files = files
+
+
 def verify_opening(files, nonce, layout, before, pin=BINARY):
     expected = f"{nonce} {layout} {WORK[layout]} {pin}\n".encode()
-    require(files["binding"] == expected and files["before"] == before)
+    if files.get("binding") != expected or files.get("before") != before:
+        raise OpeningMismatch(files)
 
 
 def phase_hashes(files, extra=()):
