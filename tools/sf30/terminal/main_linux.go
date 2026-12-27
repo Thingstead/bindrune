@@ -1,4 +1,4 @@
-// Command terminal drives only the default refusal in the isolated SF-30B image.
+// Command terminal drives the two cancellation gates in the isolated SF-30B image.
 // The tracer follows the public executable, never this controller.
 package main
 
@@ -16,26 +16,40 @@ import (
 )
 
 func main() {
-	if os.Getuid() != 65534 || len(os.Args) != 13 || len(os.Args[1]) != 32 || os.Args[2] != "init" {
+	if os.Getuid() != 65534 || len(os.Args) != 14 || len(os.Args[1]) != 32 || os.Args[3] != "init" {
 		os.Exit(125)
 	}
 	subject, err := os.ReadFile("/tmp/forge")
 	if err != nil || fmt.Sprintf("%x", sha256.Sum256(subject)) != "a5001e8692ffee37f2ab20eae1d112f01e7453d199c2155ca64c3463a5529be2" {
 		os.Exit(125)
 	}
-	challenge, argv := os.Args[1], os.Args[2:]
-	if decline(argv) {
-		// Separate from the two subject channels. Only attest after teardown.
-		if err := os.WriteFile("/tmp/restored", receipt(challenge, argv), 0600); err == nil {
-			os.Exit(130)
-		}
+	challenge, mode, argv := os.Args[1], os.Args[2], os.Args[3:]
+	if mode != "decline" && mode != "cancel" {
+		os.Exit(125)
 	}
+	stage := trial(argv, mode == "cancel")
+	if stage == "" {
+		// strace has exited and the terminal has been restored.
+		trace, err := os.ReadFile("/tmp/candidate")
+		if err == nil && len(trace) > 0 && len(trace) <= 262144 {
+			if os.WriteFile("/tmp/restored", receipt(challenge, mode, argv, trace), 0600) == nil {
+				os.Exit(130)
+			}
+		}
+		stage = "receipt"
+	}
+	// Only fixed stage names leave the controller. Never copy subject output.
+	_ = os.WriteFile("/tmp/restored", []byte("interrupted "+stage+"\n"), 0600)
 	os.Exit(125)
 }
 
-func receipt(challenge string, argv []string) []byte {
-	payload := challenge + "\x00" + strings.Join(argv, "\x00")
-	return []byte(fmt.Sprintf("Enter restored %x\n", sha256.Sum256([]byte(payload))))
+func receipt(challenge, mode string, argv []string, trace []byte) []byte {
+	payload := challenge + "\x00" + strings.Join(argv, "\x00") + fmt.Sprintf("\x00%x", sha256.Sum256(trace))
+	action := "Enter"
+	if mode == "cancel" {
+		action = "2 1 d Ctrl+C"
+	}
+	return []byte(fmt.Sprintf("%s restored %x\n", action, sha256.Sum256([]byte(payload))))
 }
 
 func expectedScreen(workspace string) []byte {
@@ -56,36 +70,36 @@ func expectedScreen(workspace string) []byte {
 	return []byte(strings.ReplaceAll(frame, "\n", "\r\n"))
 }
 
-func decline(argv []string) bool {
+func trial(argv []string, cancelDiff bool) string {
 	expected := expectedScreen(argv[2])
 	if len(expected) == 0 {
-		return false
+		return "setup"
 	}
 	master, err := unix.Open("/dev/ptmx", unix.O_RDWR|unix.O_NOCTTY|unix.O_CLOEXEC|unix.O_NONBLOCK, 0)
 	if err != nil {
-		return false
+		return "setup"
 	}
 	defer unix.Close(master)
 	if unix.IoctlSetPointerInt(master, unix.TIOCSPTLCK, 0) != nil {
-		return false
+		return "setup"
 	}
 	id, err := unix.IoctlGetInt(master, unix.TIOCGPTN)
 	if err != nil {
-		return false
+		return "setup"
 	}
 	tty, err := os.OpenFile(fmt.Sprintf("/dev/pts/%d", id), os.O_RDWR|unix.O_NOCTTY, 0)
 	if err != nil {
-		return false
+		return "setup"
 	}
 	defer tty.Close()
 	fd := int(tty.Fd())
 	before, err := unix.IoctlGetTermios(fd, unix.TCGETS)
 	if err != nil {
-		return false
+		return "setup"
 	}
 	flags, err := unix.FcntlInt(tty.Fd(), unix.F_GETFL, 0)
 	if err != nil {
-		return false
+		return "setup"
 	}
 
 	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
@@ -95,21 +109,27 @@ func decline(argv []string) bool {
 	cmd.Stdin, cmd.Stdout, cmd.Stderr = tty, tty, os.Stderr
 	cmd.Env = []string{}
 	if cmd.Start() != nil {
-		return false
+		return "setup"
 	}
-	answered := drive(ctx, master, expected)
-	if !answered {
+	stage := drive(ctx, master, expected, cancelDiff)
+	if stage != "" {
 		cancel()
 	}
 	err = cmd.Wait()
-	if !answered || ctx.Err() != nil || err == nil || cmd.ProcessState.ExitCode() != 130 {
-		return false
+	if stage != "" {
+		return stage
+	}
+	if ctx.Err() != nil || err == nil || cmd.ProcessState.ExitCode() != 130 {
+		return "exit"
 	}
 	var extra [1]byte
 	if _, err = unix.Read(master, extra[:]); err != unix.EAGAIN {
-		return false
+		return "drain"
 	}
-	return restoredTTY(fd, *before, flags)
+	if !restoredTTY(fd, *before, flags) {
+		return "restore"
+	}
+	return ""
 }
 
 func restoredTTY(fd int, before unix.Termios, flags int) bool {
@@ -121,10 +141,39 @@ func restoredTTY(fd int, before unix.Termios, flags int) bool {
 	return err == nil && restored == flags
 }
 
-func drive(ctx context.Context, master int, expected []byte) bool {
+// SHA-256 of each complete synthetic PTY screen including CRLF and Ready.
+// The inspection and refresh screens include their pending frames.
+var reviewSteps = []struct {
+	pin string
+	key byte
+}{
+	{"e1b6549bca6c4900439c936e98d7edfd3f00733db8a65d1316474e8f2cc5f513", '1'},
+	{"cea6ee1d6b51682e80f9444f57c076e7ad95b6453b43468c1bc1e5d01d82eea2", 'd'},
+	{"8a365167a44cc4bbbff58986c4af0b48a1eca7b9333244436243c04591e2df87", 3},
+}
+
+func drive(ctx context.Context, master int, expected []byte, cancelDiff bool) string {
+	key := byte(13)
+	if cancelDiff {
+		key = '2'
+	}
+	if !answer(ctx, master, expected, "", key) {
+		return "scope"
+	}
+	if cancelDiff {
+		for i, step := range reviewSteps {
+			if !answer(ctx, master, nil, step.pin, step.key) {
+				return [...]string{"practices", "review", "diff"}[i]
+			}
+		}
+	}
+	return ""
+}
+
+func answer(ctx context.Context, master int, expected []byte, pin string, key byte) bool {
 	var buf [1024]byte
 	var screen []byte
-	for ctx.Err() == nil && len(screen) < len(expected) {
+	for ctx.Err() == nil && len(screen) < 8192 {
 		n, err := unix.Poll([]unix.PollFd{{Fd: int32(master), Events: unix.POLLIN}}, 50)
 		if err == unix.EINTR {
 			continue
@@ -145,18 +194,29 @@ func drive(ctx context.Context, master int, expected []byte) bool {
 		screen = append(screen, buf[:n]...)
 		// Reject any divergence before issuing input, even if a stale
 		// decline line and a second ready prompt are both visible.
-		if !bytes.HasPrefix(expected, screen) {
+		if expected != nil && !bytes.HasPrefix(expected, screen) {
 			return false
 		}
-		if len(screen) == len(expected) {
+		if bytes.HasSuffix(screen, []byte("Ready > ")) {
+			if expected != nil {
+				if !bytes.Equal(expected, screen) {
+					return false
+				}
+			} else if fmt.Sprintf("%x", sha256.Sum256(screen)) != pin {
+				return false
+			}
 			// A second frame may already be queued at the read boundary.
-			if pending, err := unix.Poll([]unix.PollFd{{Fd: int32(master), Events: unix.POLLIN}}, 0); err != nil || pending != 0 {
+			pending, err := unix.Poll([]unix.PollFd{{Fd: int32(master), Events: unix.POLLIN}}, 0)
+			for err == unix.EINTR && ctx.Err() == nil {
+				pending, err = unix.Poll([]unix.PollFd{{Fd: int32(master), Events: unix.POLLIN}}, 0)
+			}
+			if ctx.Err() != nil || err != nil || pending != 0 {
 				return false
 			}
 			if _, err = os.Stdout.Write(screen); err != nil {
 				return false
 			}
-			n, err = unix.Write(master, []byte{13})
+			n, err = unix.Write(master, []byte{key})
 			return err == nil && n == 1
 		}
 	}

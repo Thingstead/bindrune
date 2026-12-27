@@ -148,6 +148,19 @@ class PublicTraceTests(TestCase):
             trace = self.trace.replace("1 exit_group", "1 "+event+"\n1 exit_group")
             self.assertTrue(self.grade(trace)[1], event)
 
+    def test_only_fixture_metadata(self):
+        def probe(path, mode="S_IFREG|0400", size=36, flags="AT_SYMLINK_NOFOLLOW"):
+            call = (f'1 newfstatat(4</tmp/demo/app>, "{path}", '
+                    f'{{st_mode={mode}, st_size={size}, ...}}, {flags}) = 0\n')
+            return self.grade(self.trace.replace("1 exit_group", call + "1 exit_group"))[1]
+        self.assertFalse(probe("go.mod"))
+        self.assertFalse(probe("tools", "S_IFDIR|0700", 60))
+        self.assertTrue(probe("unknown"))
+        self.assertTrue(probe("go.mod", flags="0"))
+        self.assertTrue(probe("go.mod", size=37))
+        self.assertTrue(probe("go.mod", mode="S_IFREG|0600"))
+        self.assertTrue(probe("tools", "S_IFLNK|0700", 60))
+
     def test_both_locks_required(self):
         for marker in ("package-lock.json", "pnpm-lock.yaml"):
             partial = "".join(row for row in self.trace.splitlines(True) if marker not in row)

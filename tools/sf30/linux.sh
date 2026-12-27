@@ -62,8 +62,10 @@ status=0
   if test "$#" = 0; then
     set -- discover --repo demo/app=/tmp/demo/app --repo demo/api=/tmp/demo/api --format json
   fi
-  if [ "$1" = decline ]; then
-    shift
+  if [ "$1" = decline ] || [ "$1" = cancel ]; then
+    # Keep incomplete runs inspectable even if the driver never starts strace.
+    : > /tmp/candidate
+    printf 'interrupted setup\n' > /tmp/restored
     env -i /tmp/terminal "$challenge" "$@" </dev/null
   else
     trace candidate /tmp/forge "$@"
@@ -77,7 +79,7 @@ closing=0
 calibrate after || closing=$?
 printf '%s\n' "$closing" >closing
 sha256sum post.source post.state post.destination after closing >>seal || :
-if [ "${5:-}" = decline ]; then
+if [ "${5:-}" = decline ] || [ "${5:-}" = cancel ]; then
   sha256sum restored >>seal || :
   set -- restored
 else

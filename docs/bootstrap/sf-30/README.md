@@ -134,8 +134,8 @@ scratch=$(mktemp -d)
   go build -trimpath -buildvcs=false -o "$scratch/forge" ./cmd/thingstead-forge
   go build -trimpath -buildvcs=false -o "$scratch/terminal" ./tools/sf30/terminal
 )
-python3 -m tools.sf30.decline "$scratch/forge" "$scratch/terminal" "$scratch/first"
-python3 -m tools.sf30.decline "$scratch/forge" "$scratch/terminal" "$scratch/repeat"
+python3 -m tools.sf30.decline "$scratch/forge" "$scratch/terminal" "$scratch/first" > "$scratch/first.json"
+python3 -m tools.sf30.decline "$scratch/forge" "$scratch/terminal" "$scratch/repeat" > "$scratch/repeat.json"
 ```
 
 The controller opens a fresh PTY in each layout and binding order. It sends
@@ -160,3 +160,47 @@ this image and executable. A mismatch withholds the result. This is a
 development rehearsal with trusted tooling. Independent qualification,
 post-diff cancellation and trusted overlay parity remain open. Withdraw
 the refusal controller, tests, adapter changes and this section to reverse.
+
+## SF-30B · Cancel after the complete diff
+
+For case 19, build the same pinned subject and updated terminal driver as
+above. Repeat in new private stores using the same offline prerequisites.
+
+```sh
+python3 -m tools.sf30.decline --after-diff "$scratch/forge" "$scratch/terminal" "$scratch/cancel-first" > "$scratch/cancel-first.json"
+python3 -m tools.sf30.decline --after-diff "$scratch/forge" "$scratch/terminal" "$scratch/cancel-repeat" > "$scratch/cancel-repeat.json"
+```
+
+Retain each printed summary separately under trusted custody. For replay,
+supply that reference and its original private store. Omit `--after-diff`
+for case 18. The trace digest binds the receipt to the trial. The external
+reference detects replacement of both the receipt and archive. A summary
+regenerated from the store cannot provide this assurance.
+
+```sh
+python3 -m tools.sf30.decline --after-diff --replay "$scratch/cancel-first.json" "$scratch/cancel-first"
+```
+
+On interruption, retain the private store and retry in a fresh directory.
+The driver reports a fixed stage when available. A missing or truncated
+screen withholds credit even if the trace is complete. Prohibited attempts
+and state changes still fail. Each metadata observation must match the
+fixture type, mode, tmpfs size and no-follow flags. Checkout activity must
+finish before the closing poll begins, even when a listener wait overlaps
+inspection.
+
+The driver selects inspection with 2, chooses npm with 1, opens the diff
+with d and sends Ctrl+C at its ready prompt. The panel includes the full
+catalog, engineering profile and final workspace file together. The
+driver and grader pin each synthetic screen, including line endings and
+pending messages. An altered screen withholds the next input. Review
+changes against the shared fixture before updating any screen pin.
+
+Require separate coverage for inspection and refresh. Both must observe
+the selected manifests, locks, directory listings and absence of .tforge.
+Only the workspace and two selected root handles may remain open across
+review in addition to the runtime handle. Check closure after cancellation,
+exit 130, the diagnostic, the gate-specific restoration receipt and equal
+snapshots. Any unexpected attempt, including a denied write, fails the
+trial. The rehearsal grants no write authority or independent qualification.
+Withdraw the case 19 adapter changes and tests together to reverse.

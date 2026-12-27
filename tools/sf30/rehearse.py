@@ -104,12 +104,18 @@ def capture_trial(layout, payload, store, pin, args):
             if proc.poll() is None:
                 proc.kill()
 
+    files = unpack_trial(raw)
+    verify_opening(files, nonce, layout, before, pin)
+    return files
+
+
+def unpack_trial(raw):
+    require(len(raw) <= 2**20)
     files = {}
     with tarfile.open(fileobj=io.BytesIO(raw), mode="r:") as archive:
         for item in archive:
             require(item.isfile() and item.size <= 262144 and item.name not in files)
             files[item.name] = archive.extractfile(item).read()
-    verify_opening(files, nonce, layout, before, pin)
     return files
 
 

@@ -5,7 +5,7 @@ from tempfile import TemporaryDirectory
 from unittest import TestCase
 
 from .decline import BINARY, Refusal, main, observe, receipt, scope
-from .observer import RUNTIME
+from .observer import RUNTIME, digest
 from .rehearse import WORK, phase_hashes
 from .streams import TRACER, invocation
 from .test_observer import CONTROL
@@ -34,7 +34,8 @@ def evidence(layout, first):
                  environment=b"Linux 6.1.0 #1 SMP aarch64\ntmpfs\n" + TRACER + b"  /usr/bin/strace\n",
                  binding=f"{'a'*32} {layout} {cwd} {BINARY}\n".encode(), cwd=(cwd+"\n").encode(),
                  out=(scope(layout)+"Ready > ").replace("\n", "\r\n").encode(),
-                 err=b"cancelled\n", status=b"130\n", closing=b"0\n", restored=receipt(b"a"*32, args))
+                 err=b"cancelled\n", status=b"130\n", closing=b"0\n")
+    files["restored"] = receipt(b"a"*32, args, files["candidate"])
     files["seal"] = phase_hashes(files, ("restored",))
     return files, args
 
@@ -45,6 +46,8 @@ class DeclineTests(TestCase):
 
     def grade(self, **changes):
         files = dict(self.files, **changes)
+        if "candidate" in changes and "restored" not in changes:
+            files["restored"] = receipt(b"a"*32, self.args, files["candidate"])
         files["seal"] = phase_hashes(files, ("restored",))
         return observe(files, "parent", self.args).verdict()
 
@@ -125,5 +128,149 @@ class DeclineTests(TestCase):
         for challenge, args in [(b"b"*32, self.args),
                                 (b"a"*32, invocation("parent", "api", "text")),
                                 (b"a"*32, invocation("independent", "app", "text"))]:
-            self.assertEqual(self.grade(restored=receipt(challenge, args)), "blocked")
+            self.assertEqual(self.grade(restored=receipt(challenge, args, self.files["candidate"])), "blocked")
         self.assertEqual(self.grade(restored=b"Enter restored\n"), "blocked")
+
+    def test_cancel_requires_full_review(self):
+        from .decline import review_frames
+        scope_only = self.files["out"]
+        for raw in (scope_only, scope_only+b"Ready > "*3,
+                    scope_only+b"Local diff\r\ncreate .tforge/workspace.yaml\r\nReady > ",
+                    scope_only+b"Ready > "*4):
+            with self.assertRaises(ValueError):
+                review_frames(raw, "parent")
+        self.assertNotEqual(receipt(b"a"*32, self.args, self.files["candidate"], "2 1 d Ctrl+C"), self.files["restored"])
+
+    def test_after_diff_protocol(self):
+        from .decline import WRITES
+        from unittest.mock import patch
+        protocol = Refusal("parent", cancel=True)
+        writes = patch.dict(WRITES, {key: digest(key.encode()) for key in WRITES})
+        writes.start()
+        self.addCleanup(writes.stop)
+        keys = []
+        windows = 0
+        for event in protocol.events.copy():
+            if event == "inspection":
+                self.assertTrue(protocol.inspecting)
+                windows += 1
+                self.assertTrue(protocol.consume(protocol.timeout))
+                event = protocol.empty
+            if event == "readable":
+                event = ('ppoll([{fd=0</dev/pts/0<char 136:0>>, events=POLLIN}], 1, '
+                         '{tv_sec=0, tv_nsec=30000000}, NULL, 0) = 1 '
+                         '([{fd=0, revents=POLLIN}], left {tv_sec=0, tv_nsec=10})')
+            if event.startswith("read("):
+                keys.append(event.split('"')[1])
+            self.assertTrue(protocol.consume(event))
+        self.assertTrue(protocol.complete())
+        self.assertFalse(protocol.inspecting)
+        self.assertEqual(windows, 2)
+        self.assertEqual(keys, ["2", "1", "d", r"\3"])
+
+    def test_resealed_foreign_trace(self):
+        # Different scheduling, still a valid trace with the same invocation.
+        other = self.files["candidate"].replace(b"1 exit_group", b"1 --- SIGURG ---\n1 exit_group")
+        self.assertEqual(self.grade(candidate=other), "ready")
+        self.assertEqual(self.grade(candidate=other, restored=self.files["restored"]), "blocked")
+
+    def test_interrupted_stage_is_bounded(self):
+        from .decline import assess
+        for marker, stage in [(b"interrupted diff\n", "diff"), (b"interrupted private\n", "evidence")]:
+            for first in ("app", "api"):
+                files, args = evidence("parent", first)
+                message = f"parent-{first} blocked during {stage}.*retry in a new directory"
+                with self.assertRaisesRegex(SystemExit, message):
+                    assess(dict(files, status=b"125\n", restored=marker), "parent", args, False)
+
+    def test_incomplete_screen_preserves_violations(self):
+        files = dict(self.files, out=b"", candidate=b"")
+        def verdict(**changes):
+            return observe(dict(files, **changes), "parent", self.args, cancel=True).verdict()
+        self.assertEqual(verdict(), "blocked")
+        self.assertEqual(verdict(**{"post.state": b"lock"}), "failed")
+        denied = b'1 openat(AT_FDCWD</tmp/demo>, ".tforge/lock", O_WRONLY) = -1 EACCES\n'
+        self.assertEqual(verdict(candidate=denied), "failed")
+
+    def test_interrupted_listener_requires_same_thread_timeout(self):
+        protocol = Refusal("parent", cancel=True)
+        protocol.events = ["inspection"]
+        protocol.inspecting = True
+        retry = protocol.timeout.replace("30000000", "29000000")
+        self.assertFalse(protocol.consume(retry, "7"))
+        self.assertTrue(protocol.consume(protocol.interrupted, "7"))
+        self.assertFalse(protocol.consume(retry, "7"))
+        self.assertTrue(protocol.consume("--- SIGURG ---", "7"))
+        self.assertFalse(protocol.consume(protocol.empty, "7"))
+        self.assertFalse(protocol.consume(retry, "8"))
+        self.assertTrue(protocol.consume(retry, "7"))
+        self.assertTrue(protocol.inspecting)
+        self.assertTrue(protocol.consume(protocol.empty, "7"))
+
+    def test_split_closing_poll(self):
+        from .observer import DIRECTORY, ROOTS, PreviewCoverage, trace_events
+        from unittest.mock import patch
+
+        # Isolate timing from manifest byte coverage. Keep real descriptor
+        # accounting, phase transitions and interval reconstruction.
+        fixture = {"app/web/" + name: "" for name in ("package-lock.json", "pnpm-lock.yaml")}
+        header = self.files["candidate"].decode().split("1 fcntl", 1)[0]
+        header += "1 clone(child_stack=NULL, flags=CLONE_THREAD) = 2\n1 epoll_create1(0) = 5<anon_inode:[eventpoll]>\n"
+        roots = [*ROOTS, "/tmp/demo"]
+        handles = [f"{i}<{path}>" for i, path in enumerate(roots, 10)]
+        opening = "".join(f'1 openat(AT_FDCWD</tmp/demo>, "{path}", {DIRECTORY}) = {fd}\n'
+                          for path, fd in zip(roots, handles))
+        scan = "".join(f'1 openat({fd}, ".tforge", {DIRECTORY}) = -1 ENOENT (No such file or directory)\n'
+                       for fd in handles)
+        scan += "".join(f"1 getdents64({fd}, 0, 16) = 1\n" for fd in handles[:2])
+        for name in ("tools", "web"):
+            fd = f"14</tmp/demo/app/{name}>"
+            scan += (f'1 openat({handles[1]}, "{name}", {DIRECTORY}) = {fd}\n'
+                     f'1 getdents64({fd}, 0, 16) = 1\n1 close({fd}) = 0\n')
+        cancel = r'read(0<tty>, "\3", 32) = 1'
+        tail = f"1 {cancel}\n" + "".join(f"1 close({fd}) = 0\n" for fd in handles)
+        tail += "1 exit_group(130) = ?\n2 +++ exited with 130 +++\n1 +++ exited with 130 +++\n"
+
+        def grade(probe, overlap):
+            protocol = Refusal("parent", cancel=True)
+            protocol.events = ["begin", "inspection", "begin", "inspection", cancel]
+            start, end = protocol.empty.split(")", 1)
+            poll = f"2 {start} <unfinished ...>\n"
+            finish = f"2 <... ppoll resumed>){end}\n"
+            trace = header
+            for phase in (0, 1):
+                trace += "1 begin\n" + (opening if phase == 0 else "") + scan
+                trace += (poll + probe if phase == overlap else probe + poll) + finish
+            with patch.object(PreviewCoverage, "inputs_complete", return_value=True):
+                return trace_events(trace + tail, preview=self.args, fixture=fixture, refusal=protocol)
+
+        for probe in ("1 fstat(10</tmp/demo/api>, {}) = 0\n",
+                      "1 epoll_ctl(5<anon_inode:[eventpoll]>, EPOLL_CTL_ADD, 10</tmp/demo/api>, {})"
+                      " = -1 EPERM (Operation not permitted)\n"):
+            self.assertEqual(grade(probe, None), (True, False))
+            for phase in (0, 1):
+                self.assertEqual(grade(probe, phase), (False, False))
+
+    def test_replay_requires_external_and_local_manifest(self):
+        from .decline import replay
+        from unittest.mock import patch
+        with TemporaryDirectory() as directory, patch("tools.sf30.decline.unpack_trial"), \
+                patch("tools.sf30.decline.assess", return_value=b"original"):
+            store = Path(directory)
+            records = {}
+            for layout in WORK:
+                for first in ("app", "api"):
+                    key = f"{layout}-{first}"
+                    (store / (key + ".tar")).write_bytes(b"archive")
+                    manifest = store / (key + ".json")
+                    manifest.write_bytes(b"original")
+                    records[key] = digest(b"original")
+            summary = {"guidedCancel": records}
+            replay(store, summary, cancel=True)
+            manifest.write_bytes(b"modified")
+            with self.assertRaises(ValueError):
+                replay(store, summary, cancel=True)
+            manifest.write_bytes(b"original")
+            records[key] = digest(b"unrelated")
+            with self.assertRaises(ValueError):
+                replay(store, summary, cancel=True)

@@ -137,6 +137,12 @@ class PreviewCoverage:
         self.locks = {ROOTS[1] + "/web/" + name: len(files[ROOTS[1] + "/web/" + name])
                       for name in ("package-lock.json", "pnpm-lock.yaml")}
         self.sources = {k: v for k, v in files.items() if selected(k) and k not in self.locks}
+        # The pinned tmpfs reports 40 bytes plus 20 per directory entry.
+        self.sizes = {k: ("S_IFREG|0400", len(v)) for k, v in files.items() if selected(k)}
+        for directory in (*ROOTS, ROOTS[1]+"/tools", ROOTS[1]+"/web"):
+            children = {k[len(directory)+1:].split("/")[0] for k in files if k.startswith(directory+"/")}
+            self.sizes[directory] = ("S_IFDIR|0700", 40 + 20*len(children))
+        self.checkout_end = 0
         self.metadata = set()
         self.positions = {}
         self.sequential = {}
@@ -145,14 +151,17 @@ class PreviewCoverage:
         self.written = 0
         self.terminal = 0
 
+    def closed_before(self, poll_start):
+        return self.checkout_end < poll_start and self.inputs_complete()
+
     def stat(self, path, flags):
-        if path not in self.locks:
-            return True
-        expected = ("{st_mode=S_IFREG|0400, st_size=%d, ...}, AT_SYMLINK_NOFOLLOW)"
-                    % self.locks[path])
+        if path not in self.sizes:
+            return False
+        expected = "{st_mode=%s, st_size=%d, ...}, AT_SYMLINK_NOFOLLOW)" % self.sizes[path]
         if not re.fullmatch(re.escape(expected) + r" += 0", flags):
             return False
-        self.metadata.add(path)
+        if path in self.locks:
+            self.metadata.add(path)
         return True
 
     def transfer(self, fd, path, op, call):
@@ -206,13 +215,16 @@ class PreviewCoverage:
         self.finished.add(path)
         return True
 
-    def complete(self, mode):
+    def inputs_complete(self):
         return (self.metadata == self.locks.keys() and self.finished == self.sources.keys()
-                and not self.positions and self.written == len(self.stdout) > 0
+                and not self.positions)
+
+    def complete(self, mode):
+        return (self.inputs_complete() and self.written == len(self.stdout) > 0
                 and self.terminal == (1 if mode == "text" else 0))
 
 
-def trace_events(trace, cwd="/tmp/demo", *, preview=None, coverage=None, refusal=None):
+def trace_events(trace, cwd="/tmp/demo", *, preview=None, coverage=None, refusal=None, fixture=None):
     """Reduce private Linux events to coverage and policy bits."""
     status = 130 if refusal else 5 if preview else 0
     ancestors = {"/", "/tmp", "/tmp/demo", cwd} if preview else set()
@@ -230,6 +242,10 @@ def trace_events(trace, cwd="/tmp/demo", *, preview=None, coverage=None, refusal
     gap = unexpected = exited = output = False
     leader = None
     terminal_end = 0
+    phase_start = 0
+    inspections = 0
+    retained = None
+    cancelled = 0
     for pid, call, start, end in intervals(trace):
         if call == "gap":
             gap = True
@@ -251,11 +267,33 @@ def trace_events(trace, cwd="/tmp/demo", *, preview=None, coverage=None, refusal
                     r"0x[0-9a-f]+ /\* 0 vars \*/\) += 0", call[len(invocation):]):
                 continue
             gap = True
-        if refusal and refusal.consume(call):
+        inspecting = refusal and refusal.inspecting
+        if refusal and refusal.consume(call, pid):
             # Terminal operations are sequential across thread migrations.
             # Runtime activity may overlap them without advancing this boundary.
             gap |= start <= terminal_end
             terminal_end = end
+            if call.startswith("read(0<") and inspections == 2 and '"\\3"' in call:
+                cancelled = end
+            if not inspecting and refusal.inspecting:
+                if fixture is None:
+                    return False, True
+                phase_start = end
+                coverage = PreviewCoverage(fixture, b"")
+                probes.clear()
+                lists.clear()
+            elif inspecting and not refusal.inspecting:
+                # Listener waits can overlap scans. The closing poll cannot.
+                gap |= not (coverage.closed_before(start) and probes == {*ROOTS, cwd}
+                            and {*ROOTS, ROOTS[1]+"/tools", ROOTS[1]+"/web"} <= lists
+                            and sorted(descriptors.values()) == sorted([*ROOTS, cwd, "/sys/fs/cgroup/cpu.max"]))
+                # Forge holds the original directory handles through review.
+                if retained is None:
+                    retained = descriptors.copy()
+                gap |= retained != descriptors
+                inspections += 1
+                coverage = None
+                phase_start = 0
             continue
         if op in {"read", "pread64", "getdents64", "fstat", "fcntl", "close", "write"}:
             fd = re.match(r"\w+\((\d+)<(.+?)>(?:,|\))", call)
@@ -263,6 +301,15 @@ def trace_events(trace, cwd="/tmp/demo", *, preview=None, coverage=None, refusal
                 unexpected = True
                 continue
             number, target = fd.groups()
+            if refusal and (selected(target) or target in ancestors):
+                if not inspecting and not (op == "close" and cancelled and start > cancelled):
+                    unexpected = True
+                if inspecting:
+                    coverage.checkout_end = end
+                if inspecting and start <= phase_start:
+                    unexpected = True
+                if retained and number in retained and op == "close" and not cancelled:
+                    unexpected = True
             if target.startswith("{eventfd-count=") and number in counters and op == "write":
                 unexpected |= not call.endswith(" = 8")
                 continue
@@ -297,7 +344,14 @@ def trace_events(trace, cwd="/tmp/demo", *, preview=None, coverage=None, refusal
             elif descriptors.get(directory) != base:
                 gap = True
             path = name if name.startswith("/") else base if name == "." else base.rstrip("/") + "/" + name
-            if refusal and (op != "openat" or path not in RUNTIME):
+            if inspecting and path not in RUNTIME:
+                coverage.checkout_end = end
+                if selected(path) and path not in coverage.sizes and name != ".tforge":
+                    unexpected = True
+            if refusal and start <= phase_start and path not in RUNTIME:
+                unexpected = True
+                continue
+            if refusal and not inspecting and (op != "openat" or path not in RUNTIME):
                 # Even a denied probe of a selected root is premature.
                 unexpected = True
                 continue
@@ -329,7 +383,7 @@ def trace_events(trace, cwd="/tmp/demo", *, preview=None, coverage=None, refusal
                     if preview and coverage and resolved in coverage.sources:
                         coverage.positions[result[1]] = 0
             elif preview and coverage and not coverage.stat(path, flags):
-                gap = True
+                unexpected = True
             elif not selected(path) and path not in {"/", "/tmp", "/tmp/demo"} | ancestors:
                 unexpected = True
         elif op in {"read", "pread64", "getdents64"}:
@@ -338,7 +392,7 @@ def trace_events(trace, cwd="/tmp/demo", *, preview=None, coverage=None, refusal
                 unexpected = True
                 continue
             path, count = match.groups()
-            if refusal and int(count):
+            if refusal and int(count) and not selected(path):
                 runtime_reads.add(path.replace(f"/proc/{leader}/", "/proc/self/"))
             if selected(path):
                 if preview and coverage and op != "getdents64":
@@ -383,6 +437,10 @@ def trace_events(trace, cwd="/tmp/demo", *, preview=None, coverage=None, refusal
                     unexpected |= watched[1] not in counters or not call.endswith(" = 0")
                 else:
                     # Go probes regular files for pollability. Linux refuses this.
+                    if refusal and (selected(watched[2]) or watched[2] in ancestors):
+                        unexpected |= not inspecting or start <= phase_start
+                        if inspecting:
+                            coverage.checkout_end = end
                     gap |= descriptors.get(watched[1]) != watched[2]
                     unexpected |= not call.endswith(" = -1 EPERM (Operation not permitted)")
                     unexpected |= not (selected(watched[2]) or watched[2] in ancestors or watched[2] == f"/proc/{leader}/auxv")
@@ -407,7 +465,7 @@ def trace_events(trace, cwd="/tmp/demo", *, preview=None, coverage=None, refusal
     if refusal:
         # The pinned Go runtime keeps cpu.max open for scheduler updates.
         runtime = runtime_reads == RUNTIME and list(descriptors.values()) == ["/sys/fs/cgroup/cpu.max"]
-        return lifetime and runtime and refusal.complete(), unexpected
+        return lifetime and runtime and refusal.complete() and inspections == (2 if fixture is not None else 0), unexpected
     complete = (lifetime and output
                 and set(ROOTS) <= lists and {ROOTS[0]+"/Api.csproj", ROOTS[1]+"/web/package.json"} <= reads)
     if preview:
