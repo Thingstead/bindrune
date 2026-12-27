@@ -9,6 +9,11 @@
 Feedback remains open through at least 2026-12-29 20:44:34 UTC.
 New evidence can reopen this decision.
 
+[Offline handoff disposition · 27 December 2026](README.md#d26-and-d38-offline-handoff)
+
+Keep one in-process planner and independent Ravn verification.
+Implementation and production activation remain deferred.
+
 ## Problem and decision
 
 Three teams need to develop discovery, configuration and readiness independently.

@@ -9,6 +9,11 @@
 Feedback remains open through at least 2026-12-29 16:08:39 UTC.
 New evidence can reopen this decision.
 
+[Offline handoff disposition · 27 December 2026](README.md#d26-and-d38-offline-handoff)
+
+Specify separate fresh and reviewed inputs for read-only preview.
+Implementation and production activation remain deferred.
+
 ## Problem and options
 
 Someone with several checkouts in one directory wants to adopt Forge without
