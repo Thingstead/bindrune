@@ -151,14 +151,41 @@ resolve and independently review all of the following.
 4. Account for every additional read through teardown. Reopen
    [D36](D36-qualification.md) before changing observer semantics, evidence
    version or target. Keep [SF-30B](../bootstrap/sf-30/handoff.md) cases
-   15–17 and 20 pending and SF-30C gated. Production activation requires
-   separate approval.
+   15–17 and 20 pending. SF-30C remains gated except for the conditional
+   [isolated recovery work](#d36-sf-30b-checkpoint) specified below.
+   Production activation requires separate approval.
 
 Keep #161 open for feedback through at least 3 January 2027 at 02:26:23 UTC
 and consider later feedback. The original December invitations remain
 in force. Reopen on new evidence, especially if authority, freshness or
 isolation cannot be established. Withdrawal at this stage requires no
 runtime change.
+
+## D36 SF-30B checkpoint
+
+**Accepted for specification · 27 December 2026 · @jwill824**
+
+[Proposal #163](https://github.com/Thingstead/thingstead-forge/issues/163)
+· [Lead disposition](https://github.com/Thingstead/thingstead-forge/issues/163#issuecomment-8123861253)
+· [Reviewed revision](https://github.com/Thingstead/thingstead-forge/tree/15c942c33168deec693d29ce18c8c6e434617ac0)
+· [D36 requirements](D36-qualification.md#limited-sf-30c-entry)
+
+Under the [solo-maintainer process](../../GOVERNANCE.md#solo-maintainer-process),
+the lead found one maintainer, no other contributors and no objections.
+Waiting for a production input source delays isolated recovery work.
+Introducing one expands the trust boundary. Separate claims preserve the
+public interface and let reviewers distinguish installed behavior from
+private supplier coverage. No user or evidence migration is required.
+
+Notch Reviewer independently supported specification with three conditions
+incorporated in D36. The baseline passed 63 harness tests and 52 targeted
+CLI and Ravn tests. No four-run checkpoint or native qualification was
+demonstrated. **SF-30C remains gated.** Only the limited exception in D36
+may change that sequence. The D26/D38 production restrictions still apply.
+
+Keep #163 open for feedback through at least 3 January 2027 at 15:19:27 UTC.
+Honor prior invitations and consider later evidence. Reopen on material
+objections or evidence that the claims cannot be separated.
 
 ## Still open
 
