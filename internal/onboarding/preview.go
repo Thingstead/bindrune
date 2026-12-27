@@ -26,6 +26,7 @@ type Resources struct {
 	Workers      readiness.Inventory
 	Routes       []readiness.Proposal
 	Proofs       readiness.ProofContext
+	Reviewed     *ReviewedManagers
 }
 
 // BuiltinResources supplies the reviewed offline policy. No worker, clock,
@@ -79,8 +80,8 @@ func (r Resources) practices(inv Inventory) (rune.ReviewInput, error) {
 var workspaceName = regexp.MustCompile("^[a-z][a-z0-9-]{0,62}$")
 
 // FreshPreview builds only a create-only proposal. The caller holds the
-// confirmed scope for the session. The second result pins pre-choice evidence
-// across replans without incorporating proof refreshes or local handles.
+// confirmed scope for the session. The second result pins practices before
+// session edits, excluding worker proof refreshes and local handles.
 func FreshPreview(scope *workspace.OnboardingScope, name string, r Resources, choices []ManagerSelection) (review.Snapshot, string, error) {
 	var empty review.Snapshot
 	if !workspaceName.MatchString(name) || !scope.FreshDestination() {
@@ -105,14 +106,16 @@ func FreshPreview(scope *workspace.OnboardingScope, name string, r Resources, ch
 	if err != nil {
 		return empty, "", err
 	}
-	result := base
-	for _, choice := range choices {
-		if err := applyChoice(&input, base, choice); err != nil {
-			return empty, "", err
-		}
+	layout := "independent"
+	if scope.ParentDestination() {
+		layout = "parent"
 	}
-	if len(choices) > 0 {
-		result, err = rune.Review(input)
+	reviewed := r.Reviewed
+	if reviewed != nil {
+		if r.builtin {
+			return empty, "", rune.ErrPin
+		}
+		base, err = reviewed.resolve(&input, base, name, layout)
 		if err != nil {
 			return empty, "", err
 		}
@@ -131,16 +134,30 @@ func FreshPreview(scope *workspace.OnboardingScope, name string, r Resources, ch
 		return empty, "", ErrIncompleteInventory
 	}
 	pin := map[string]string{"version": bundle.Pin.Version, "digest": bundle.Pin.Digest}
-	inputs, err := PracticeDigest(portable, pin, result)
+	// Verify the host's resolution separately. A session edit must never
+	// repair a stale or mismatched review by producing the expected digest.
+	original, err := PracticeDigest(portable, pin, base)
 	if err != nil {
 		return empty, "", err
 	}
-	original := inputs
+	if reviewed != nil && original != reviewed.InputsDigest {
+		return empty, "", ErrStaleReview
+	}
+	result, inputs := base, original
 	if len(choices) > 0 {
-		original, err = PracticeDigest(portable, pin, base)
-	}
-	if err != nil {
-		return empty, "", err
+		for _, choice := range choices {
+			if err := applyChoice(&input, base, choice); err != nil {
+				return empty, "", err
+			}
+		}
+		result, err = rune.Review(input)
+		if err != nil {
+			return empty, "", err
+		}
+		inputs, err = PracticeDigest(portable, pin, result)
+		if err != nil {
+			return empty, "", err
+		}
 	}
 	// Local comparisons also cover reader evidence omitted from the wire
 	// inventory. Go workspace files carry hashes, sums only their presence.
@@ -154,10 +171,6 @@ func FreshPreview(scope *workspace.OnboardingScope, name string, r Resources, ch
 	}{original, discovery.MergeSources(groups...)})
 	if err != nil {
 		return empty, "", err
-	}
-	layout := "independent"
-	if scope.ParentDestination() {
-		layout = "parent"
 	}
 	plan := review.Plan{APIVersion: "factory/v1alpha1", Kind: "AdoptionPlan", Workspace: name, Layout: layout, Repositories: scope.IDs(),
 		InputsDigest: inputs, PolicyDigest: result.PolicyDigest, BaselineDigest: hashBytes([]byte(`["absent","absent","absent"]`)),

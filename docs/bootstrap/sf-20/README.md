@@ -165,3 +165,40 @@ An expired deployment proof has a local explanation in guided review.
 Revocation, capacity limits and local proof expiry alone do not produce
 that message. A changed explanation at finish also requires a fresh review,
 even if deployment remains blocked.
+
+## Reviewed inputs in the private preview host
+
+The [in-process supplier](../../../internal/cli/init_public.go) provides
+policy, preset and worker observations after scope binding. The trusted
+host may also supply [reviewed manager choices](../../../internal/onboarding/reviewed.go)
+for a named workspace and layout. The host is responsible for authenticating
+that input. A matching digest only establishes correspondence.
+
+For each observation the coordinator inspects the selected roots, checks
+the policy and preset, and resolves the choices through Rune. Each choice
+must identify a distinct Node component with conflicting evidence and
+an observed, permitted manager. The resulting SF-20 `inputsDigest` must
+match the reviewed inventory, resolution and bundle before any terminal
+edits. Changed workspace, layout or reviewed digest returns stale (6).
+Missing required inputs or invalid choices withhold the preview (4).
+Component IDs require exactly 64 lowercase hexadecimal characters.
+A missing or malformed ID returns incomplete (4). A valid ID that no
+longer identifies a conflicting Node component returns stale (6).
+A session edit replaces only its component. Ravn evaluates fresh evidence
+separately, so losing proof can block local readiness without changing
+the chosen manager.
+
+Run the following from a trusted checkout on macOS or Linux.
+
+```sh
+go test -count=1 ./internal/cli -run '^TestTrustedInit'
+```
+
+The tests supply synthetic reviewed resources. For the shared parent
+layout, expect the exact [pnpm plan](../m15-shared/review-plan.json)
+with exit 0. An empty pipe and a pipe containing a yes line remain unread.
+The installed command still uses the four-manager built-in policy with
+no trusted choice source. The same competing locks there still require
+a decision (5). No external input format, write approval or worker
+dispatch is introduced. The [SF-30B handoff](../sf-30/handoff.md) still
+requires public entry-point observation against a reviewed supplier.
