@@ -67,6 +67,35 @@ status=0
     : > /tmp/candidate
     printf 'interrupted setup\n' > /tmp/restored
     env -i /tmp/terminal "$challenge" "$@" </dev/null
+  elif [ "$1" = pipe-empty ] || [ "$1" = pipe-yes ]; then
+    # Only a redirected preview. Never connect this pipe to a terminal.
+    : > /tmp/candidate
+    : > /tmp/identity
+    printf 'interrupted readiness\n' > /tmp/pipe
+    variant=$1
+    shift
+    {
+      if [ "$variant" = pipe-yes ]; then printf 'yes\n' || exit 125; fi
+      : > /tmp/pipe-ready
+    } | (
+      test -p /dev/stdin && test -f /dev/stdout || exit 125
+      # Ensure input is queued before the subject can start.
+      attempts=0
+      while [ ! -f /tmp/pipe-ready ]; do
+        attempts=$((attempts + 1))
+        test "$attempts" -le 100 || exit 125
+        sleep 0.01
+      done
+      readlink /proc/self/fd/0 > /tmp/identity || exit 125
+      printf 'interrupted capture\n' > /tmp/pipe
+      code=0
+      env -i /usr/bin/strace -f -yy -s 256 -e trace=%file,%network,%process,%desc \
+        -o /tmp/candidate /tmp/forge "$@" || code=$?
+      # The controller retains the read end until the entire process exits.
+      { printf '%s %s\n' "$challenge" "$variant" &&
+        cat /tmp/identity && sha256sum /tmp/candidate && sha256sum; } > /tmp/pipe || exit 125
+      exit "$code"
+    )
   else
     trace candidate /tmp/forge "$@"
   fi
@@ -82,6 +111,9 @@ sha256sum post.source post.state post.destination after closing >>seal || :
 if [ "${5:-}" = decline ] || [ "${5:-}" = cancel ]; then
   sha256sum restored >>seal || :
   set -- restored
+elif [ "${5:-}" = pipe-empty ] || [ "${5:-}" = pipe-yes ]; then
+  sha256sum identity pipe >>seal || :
+  set -- identity pipe
 else
   set --
 fi

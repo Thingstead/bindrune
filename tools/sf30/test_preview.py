@@ -274,3 +274,180 @@ class PublicTraceTests(TestCase):
             files["environment"] = raw
             files["seal"] = phase_hashes(files)
             self.assertEqual(observe(files, "parent", self.args).verdict(), want)
+
+    def pipe_trial(self, variant="pipe-yes", *, trace=None, receipt=None, output=None, omit=None, **changes):
+        from .rehearse import PHASES, phase_hashes
+        from .streams import PIPE_BINARY, TRACER, observe, pipe_receipt, public_bytes
+        from .test_observer import CONTROL
+        files = dict.fromkeys(PHASES, b"snapshot")
+        if output is None:
+            output = public_bytes("parent")[0]
+        visible = json.dumps(output[:256].decode()) + "..."
+        write = f'write(1</tmp/out>, {visible}, {len(output)}) = {len(output)}'
+        if trace is None:
+            trace = self.pipe_trace()
+        trace = trace.replace('write(1</tmp/out>, "{}", 2) = 2', write)
+        files.update(binding=("a"*32+f" parent /tmp/demo {PIPE_BINARY}\n").encode(), cwd=b"/tmp/demo\n",
+                     before=CONTROL.encode(), after=CONTROL.replace("0x1", "0x2").encode(),
+                     environment=b"Linux 6.1.0 #1 SMP aarch64\ntmpfs\n"+TRACER+b"  /usr/bin/strace\n",
+                     candidate=trace.encode(), status=b"5\n", closing=b"0\n", err=b"", out=output)
+        files["identity"] = b"pipe:[42]\n"
+        files.update(changes)
+        files["pipe"] = pipe_receipt(files, variant) if receipt is None else receipt
+        files["seal"] = phase_hashes(files, ("identity", "pipe"))
+        if omit:
+            del files[omit]
+        return observe(files, "parent", self.args, pipe=variant).verdict()
+
+    def pipe_trace(self):
+        return self.trace.replace("1 clone", "1 fcntl(0<pipe:[42]>, F_GETFD) = 0\n"
+                                  "1 fcntl(0<pipe:[42]>, F_GETFL) = 0 (flags O_RDONLY)\n1 clone")
+
+    def test_real_pipe_probes(self):
+        for mode in ("pipe-empty", "pipe-yes"):
+            self.assertEqual(self.pipe_trial(mode), "ready")
+        self.assertEqual(self.pipe_trial(trace=self.trace), "blocked")
+        for changed in ("pipe:[43]", "/dev/null"):
+            self.assertEqual(self.pipe_trial(trace=self.pipe_trace().replace("pipe:[42]", changed, 1)), "failed")
+
+    def test_pipe_never_read_or_written(self):
+        for call in ('read(0<pipe:[42]>, "yes", 3) = 3', 'read(0<pipe:[42]>, "", 1) = 0',
+                     'write(0<pipe:[42]>, "x", 1) = -1 EBADF',
+                     'openat(AT_FDCWD</tmp/demo>, ".tforge/lock", O_WRONLY) = -1 EACCES'):
+            trace = self.pipe_trace().replace("1 exit_group", "1 "+call+"\n1 exit_group")
+            self.assertEqual(self.pipe_trial(trace=trace, receipt=b""), "failed")
+
+    def test_pipe_receipt_and_state(self):
+        from .streams import public_bytes
+        self.assertEqual(self.pipe_trial(receipt=b""), "blocked")
+        self.assertEqual(self.pipe_trial(status=b"0\n"), "blocked")
+        self.assertEqual(self.pipe_trial(**{"post.state": b"lock"}), "failed")
+        altered = public_bytes("parent")[0].replace(b"unknown", b"changed")
+        self.assertEqual(self.pipe_trial(output=altered), "blocked")
+
+    def test_missing_evidence_keeps_failure_precedence(self):
+        denied = '1 openat(AT_FDCWD</tmp/demo>, ".tforge/lock", O_WRONLY) = -1 EACCES\n'
+        read = '1 read(0<pipe:[42]>, "y", 1) = 1\n'
+        for member in ("pipe", "identity", "after", "before", "out", "seal", "binding"):
+            self.assertEqual(self.pipe_trial(omit=member), "blocked")
+            self.assertEqual(self.pipe_trial(omit=member, **{"post.state": b"lock"}), "failed")
+            for event in (denied, read):
+                trace = self.pipe_trace().replace("1 exit_group", event+"1 exit_group")
+                self.assertEqual(self.pipe_trial(omit=member, trace=trace), "failed")
+        self.assertEqual(self.pipe_trial(after=b"\xff"), "blocked")
+        self.assertEqual(self.pipe_trial(after=b"\xff", trace=trace), "failed")
+
+    def test_independent_pipe_identity(self):
+        self.assertEqual(self.pipe_trial(identity=b"pipe:[43]\n"), "blocked")
+        self.assertEqual(self.pipe_trial(identity=b"pipe:[42]"), "blocked")
+        changed = self.pipe_trace().replace("pipe:[42]", "pipe:[43]")
+        self.assertEqual(self.pipe_trial(trace=changed), "blocked")
+        self.assertEqual(self.pipe_trial(trace=changed, identity=b"pipe:[43]\n"), "ready")
+
+    def test_pipe_startup_intervals(self):
+        # Use the existing child for the second probe. Its completion must
+        # precede the first checkout call, even across a thread switch.
+        lines = self.trace.splitlines(True)
+        fd = "1 fcntl(0<pipe:[42]>, F_GETFD) = 0\n"
+        start = "2 fcntl(0<pipe:[42]>, F_GETFL <unfinished ...>\n"
+        end = "2 <... fcntl resumed>) = 0 (flags O_RDONLY)\n"
+        def grade(events):
+            return self.pipe_trial(trace="".join(lines[:2]+events+lines[3:]))
+        self.assertEqual(grade([fd, start, "1 --- SIGURG ---\n", end, lines[2]]), "ready")
+        self.assertEqual(grade([start, fd, end, lines[2]]), "blocked")
+        self.assertEqual(grade([fd, start, lines[2], end]), "blocked")
+        late = self.trace.replace("1 exit_group", fd+start+end+"1 exit_group")
+        self.assertEqual(self.pipe_trial(trace=late), "blocked")
+
+    def test_interrupted_pipe_messages(self):
+        from . import streams
+        binary = Path(__file__)
+        for marker, changed, expected in (
+            (b"interrupted readiness\n", False, "blocked during readiness.*new directory"),
+            (b"interrupted capture\n", False, "blocked during capture.*new directory"),
+            (b"private text", False, "blocked during observation.*new directory"),
+            (None, True, "failed during observation.*Investigate"),
+        ):
+            files = {"pre.state": b"absent", "post.state": b"lock" if changed else b"absent"}
+            if marker:
+                files["pipe"] = marker
+            with TemporaryDirectory() as tmp, patch.object(streams, "capture_trial", return_value=files), \
+                    patch.object(streams, "PIPE_BINARY", streams.digest(binary.read_bytes())):
+                with self.assertRaisesRegex(SystemExit, "parent-app-pipe-empty "+expected) as error:
+                    streams.main(binary, Path(tmp)/"store", pipes=True)
+                self.assertNotIn("private text", str(error.exception))
+
+    def test_pipe_replay_reference_and_manifest(self):
+        from . import streams
+        from io import StringIO
+        from contextlib import redirect_stdout
+        from unittest.mock import Mock
+        binary = Path(__file__)
+        with TemporaryDirectory() as tmp, patch.object(streams, "initial_state"), \
+                patch.object(streams, "observe", return_value=Mock(verdict=lambda: "ready")), \
+                patch.object(streams, "PIPE_BINARY", streams.digest(binary.read_bytes())):
+            store, ref = Path(tmp)/"store", Path(tmp)/"reference"
+            def trial(name):
+                return dict(binding=name.encode(), seal=name.encode(), environment=b"env",
+                            status=b"5", out=b"text", err=b"")
+            def capture(layout, payload, archive, pin, args):
+                archive.write_bytes(archive.stem.encode())
+                return trial(archive.stem)
+            with patch.object(streams, "capture_trial", capture), redirect_stdout(StringIO()) as output:
+                streams.main(binary, store, pipes=True)
+            summary = output.getvalue()
+            ref.write_text(summary)
+            def replay():
+                with patch.object(streams, "unpack_trial", lambda raw: trial(raw.decode())), \
+                        patch.object(streams, "capture_trial", side_effect=AssertionError), redirect_stdout(StringIO()):
+                    streams.main(None, store, pipes=True, reference=ref)
+            replay()
+            local = store/"parent-app-pipe-empty.json"
+            original = local.read_bytes()
+            local.write_bytes(original+b" ")
+            with self.assertRaisesRegex(SystemExit, "blocked during manifest.*protected summary"):
+                replay()
+            local.write_bytes(original)
+            # Regenerate a self-consistent local manifest for a different trial.
+            archive = local.with_suffix(".tar")
+            archive.write_bytes(b"foreign")
+            altered = json.loads(original)
+            altered[-1] = streams.digest(b"foreign")
+            local.write_bytes(json.dumps(altered, separators=(",", ":")).encode())
+            with self.assertRaisesRegex(SystemExit, "blocked during manifest.*protected summary"):
+                replay()
+            for invalid in ("{}", summary.replace("{", '{"extra":1,', 1),
+                            summary.replace("{", '{"unresolvedPipeCalibration":{},', 1)):
+                ref.write_text(invalid)
+                with self.assertRaisesRegex(SystemExit, "replay blocked"):
+                    replay()
+
+    def test_pipe_pollability_probe_cannot_start_early(self):
+        lines = self.trace.splitlines(True)
+        fd = "1 fcntl(0<pipe:[42]>, F_GETFD) = 0\n"
+        flags = "1 fcntl(0<pipe:[42]>, F_GETFL) = 0 (flags O_RDONLY)\n"
+        poll = "1 epoll_create1(0) = 15<anon_inode:[eventpoll]>\n"
+        start = "2 epoll_ctl(15<anon_inode:[eventpoll]>, EPOLL_CTL_ADD, 3</tmp/demo/api>, {} <unfinished ...>\n"
+        end = "2 <... epoll_ctl resumed>) = -1 EPERM (Operation not permitted)\n"
+        for events, expected in (([flags, lines[2], start], "ready"), ([start, flags, lines[2]], "blocked")):
+            trace = "".join(lines[:2]+[fd, poll]+events+[end]+lines[3:])
+            self.assertEqual(self.pipe_trial(trace=trace), expected)
+
+    def test_post_capture_opening_mismatch(self):
+        from . import streams
+        from .rehearse import verify_opening
+        binary = Path(__file__)
+        def capture(layout, payload, archive, pin, args):
+            verify_opening(files, "a"*32, layout, b"original", pin)
+            self.fail("mismatched archive passed opening verification")
+        denied = b'1 openat(AT_FDCWD</tmp/demo>, ".tforge/lock", O_WRONLY) = -1 EACCES\n'
+        for files, verdict in (
+            ({"binding": b"foreign", "before": b"original"}, "blocked"),
+            ({"binding": b"foreign", "pre.state": b"empty", "post.state": b"lock"}, "failed"),
+            ({"binding": ("a"*32+f" parent /tmp/demo {streams.digest(binary.read_bytes())}\n").encode(),
+              "candidate": self.pipe_trace().encode().replace(b"1 exit_group", denied+b"1 exit_group")}, "failed"),
+        ):
+            with TemporaryDirectory() as tmp, patch.object(streams, "capture_trial", capture), \
+                    patch.object(streams, "PIPE_BINARY", streams.digest(binary.read_bytes())):
+                with self.assertRaisesRegex(SystemExit, verdict+" during opening verification"):
+                    streams.main(binary, Path(tmp)/"store", pipes=True)
