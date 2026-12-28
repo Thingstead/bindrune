@@ -1,6 +1,6 @@
 # D15 · Thingstead Forge
 
-**Accepted · 19 December 2026 · [Partly superseded](#skyrune-transition)**
+**Accepted · 19 December 2026 · [Partly superseded](#bindrune-specification)**
 
 Use **Thingstead Forge** for the product and GitHub Project, **Thingstead Forge Studio** for the visual client and **Thingstead Forge Cloud** for managed operation. The landing page belongs at `forge.thingstead.io`. Retain the Home Path mark, spatial design and interactive terminal.
 
@@ -9,6 +9,8 @@ Use `Thingstead/thingstead-forge`, `cmd/thingstead-forge` and `.tforge/` consist
 This supersedes the product naming portion of [D07](D07-identity.md). Preserve Stead, SteadKit, the STEAD Method, the Nordic components and `factory/v1alpha1`. Keep existing SF issue keys stable across the rename. See the [identity guide](../IDENTITY.md) and [site plan](../LAUNCH.md).
 
 ## Skyrune transition
+
+See the [later Bindrune decision](#bindrune-specification) for current guidance.
 
 **28 December 2026 UTC · Lead @jwill824 · Accepted in part**
 
@@ -82,3 +84,101 @@ compatibility evidence. Review D26 and D33–D38 reopening triggers before
 dependent changes. This decision grants no implementation, migration,
 infrastructure, activation or release authority. Withdrawal before cutover
 requires only a superseding record and restoration of prior guidance.
+
+## Bindrune specification
+
+**28 December 2026 UTC · Lead @jwill824 · Accepted in part**
+
+[Proposal #167](https://github.com/Thingstead/thingstead-forge/issues/167)
+· [Lead disposition](https://github.com/Thingstead/thingstead-forge/issues/167#issuecomment-8164358266)
+· [Reviewed revision](https://github.com/Thingstead/thingstead-forge/tree/28683302e340aa10d1ae6ab77fd11307115727c6)
+
+Continue using **Thingstead Forge** and leave `.tforge/` in place. This
+replaces the [Skyrune transition](#skyrune-transition) guidance for future
+product and Project naming, artwork, command and workspace spelling.
+All existing safeguards, family names, historical attribution, security
+identities and SF keys remain in force. No intermediate launch is planned.
+
+### Scope of acceptance
+
+1. **Product and Project.** Select Bindrune, introduced as **Bindrune by
+   Thingstead**. Preserve Project 5, its history, items and views. Require
+   separate decisions for name control, trademark clearance and launch.
+   The steward must verify control and clearance, including the conflicts
+   identified in #167, before a launch decision.
+2. **Artwork.** Select B01 with the full wordmark and two stacked `|>`
+   pairs. Use the wider gap below 24 displayed pixels. Retain adapted
+   34A, 34B and 34E as alternatives. Keep Thingstead branding, spatial
+   design and the interactive terminal. The optional lower mint arrow
+   flip (B to R and back) must default to a static B from first paint
+   for reduced motion and uncontrolled previews. Provide keyboard pause
+   for loops. Verify rights, contrast, small sizes and a single accessible
+   home-link name before publication. Current assets stay in use.
+3. **Command.** Specify `bindrune` without shorthand. Withdraw proposed
+   `skyrune` and `sky`. Never install or shadow `bind`. Preserve existing
+   commands, functions, aliases and `tforge` bindings. Keep the Forge build
+   target and behavior until separately reviewed retirement.
+4. **Workspace.** Study `.bind/` as the sole candidate. Withdraw the
+   `.skyrune/` proposal. Keep `.tforge/` authoritative. No new probes,
+   writes or automatic fallback. If collisions or ambiguous ownership
+   rule out the candidate, bring `.bindrune/` back for a separate decision.
+5. **Client and hosting.** Retain Thingstead Forge Studio and Thingstead
+   Forge Cloud. Decide each separately. Do not extend Studio to Bindrune.
+6. **Repository, module, site and distribution.** Defer all changes. Retain
+   the [prior controls](#outcomes), including numeric identity and approved
+   name checks, actual workflow execution, safe redirects, D23 reopening
+   before archive changes and SF-08 evidence freezes. Prove temporary grant
+   revocation after cutover or reversal.
+
+### Compatibility gates
+
+Before implementation, the lead must review a refreshed consumer inventory,
+legacy support, supported `tforge` parity, real directory collisions and
+SF-20 ownership. Keep explicit roots, one in-process planner, independent
+Ravn verification and offline read-only preview.
+
+Stage A compares `thingstead-forge` and `bindrune` against the same Forge
+baseline for help, streams, plan bytes, permissions, exit status, cancellation
+and terminal restoration. Preserve those expectations. Separately approve
+Stage B changes and apply them to both names. Reject an occupied destination
+or a selected root at or below either protected directory without traversing
+protected data. A checkout seed cannot confer ownership. Stop the entire
+preview on uncertainty. Preserve legacy outputs and recovery evidence.
+
+After refusal, only an explicit new destination permits a retry. Recheck
+both roots, preview again and require fresh consent for changed plans or
+paths. Verify the original data stayed intact. Review installation,
+conversion and retirement separately. Record approved help changes per
+invocation and stream. Retest both commands and the clean-install quickstart
+on the final candidate. Missing commands or unexplained differences block it.
+
+Review D26 and D33–D38 reopening triggers before dependent changes. Preserve
+D36 evidence boundaries. Reject mixed, stale or relabeled evidence.
+
+### Lead review and reversal
+
+Under the [solo-maintainer process](../../GOVERNANCE.md#solo-maintainer-process),
+the lead decided early to avoid qualifying an intermediate command one
+letter away from an unrelated cloud CLI. Keeping Forge costs least and
+remains the fallback. A display-only rename splits product and installation
+guidance. Staging protects existing workspaces while compatibility is assessed.
+
+GitHub listed only @jwill824 as collaborator (admin), contributor including
+anonymous results and author of all 123 PRs. The only comment on #165 was
+its lead disposition. No objections or reactions appeared on either issue
+before this decision. The published #167 body matched the reviewed SHA-256
+`0b2079327113dd3fc3102a84a96a5ce585194406f160ebe4c03251eafff49bae`.
+
+Four independent Codex specialists checked the proposal and supplied plan
+excerpts. Code review confirmed separate stage expectations, QA checked
+regression and retry criteria, security checked path and evidence boundaries,
+and user acceptance review checked installation and accessibility criteria.
+The 262 inventoried paths establish local references only. External usage,
+rights, runtime parity and platform qualification remain unverified.
+
+Keep both issues open through at least 4 January 2027 at 03:34 UTC for #165
+and 21:00 UTC for #167. Consider later feedback. Reopen affected decisions
+on objections, new conflicts, loss of name control or changed evidence.
+Before cutover, withdraw by recording a superseding decision that
+identifies the guidance to restore. No implementation, calibration, migration,
+activation, infrastructure change or release is authorized.
