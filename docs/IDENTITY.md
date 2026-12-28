@@ -2,10 +2,10 @@
 
 **Current identity · [Original D15](decisions/D15-identity.md)**
 
-The [28 December disposition](decisions/D15-identity.md#skyrune-transition)
-selects Skyrune for a future transition. Continue using the Forge names,
-commands and files below until the relevant cutover is approved and delivered.
-Keep `.tforge/` in place. No alias installation or manual migration is needed.
+The [Bindrune decision](decisions/D15-identity.md#bindrune-specification)
+selects **Bindrune by Thingstead** for future planning. Continue using
+Thingstead Forge and leave `.tforge/` in place. No new command, alias
+or workspace directory is available through this decision.
 
 Thingstead is the publisher. **Stead** is the family name for its software engineering tools and practices. **Thingstead Forge** is the open-source, local-first software factory. It implements the **STEAD Method**. Developers use **SteadKit**, the extension SDK, to add providers, blueprints and workflow stages.
 
