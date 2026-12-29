@@ -9,6 +9,7 @@ import (
 	"fmt"
 	"io"
 	"os"
+	"path/filepath"
 	"strings"
 
 	"github.com/Thingstead/thingstead-forge/internal/explain"
@@ -20,22 +21,37 @@ const usage = "Usage: thingstead-forge explain SUBJECT --repo ID=PATH --repo ID=
 const serveUsage = "Usage: thingstead-forge mcp serve SUBJECT --repo ID=PATH --repo ID=PATH --source OWNER/REPO"
 
 func Run(args []string, out, diag io.Writer) int {
+	return RunNamed("thingstead-forge", args, out, diag)
+}
+
+// RunNamed uses the invocation name only to select fixed help text.
+// Never echo caller-controlled argv[0] or use it to select a workspace.
+func RunNamed(argv0 string, args []string, out, diag io.Writer) int {
+	_, name := filepath.Split(argv0)
+	display := func(line string) string {
+		if name == "bindrune" {
+			return strings.Replace(line, "Usage: thingstead-forge ", "Usage: bindrune ", 1)
+		}
+		return line
+	}
 	if len(args) == 1 && (args[0] == "--help" || args[0] == "-h") {
-		fmt.Fprintln(out, usage)
-		fmt.Fprintln(out, discoverUsage)
-		fmt.Fprintln(out, serveUsage)
-		fmt.Fprintln(out, recallUsage)
-		fmt.Fprintln(out, initUsage)
+		if name == "bindrune" {
+			fmt.Fprintln(out, "Bindrune by Thingstead")
+			fmt.Fprintln(out)
+		}
+		for _, line := range []string{usage, discoverUsage, serveUsage, recallUsage, initUsage} {
+			fmt.Fprintln(out, display(line))
+		}
 		return 0
 	}
 	if len(args) > 0 && args[0] == "init" {
-		return runInit(args[1:], out, diag)
+		return runInit(args[1:], out, diag, display(initUsage))
 	}
 	if len(args) > 0 && args[0] == "recall" {
-		return runRecall(args[1:], out, diag)
+		return runRecall(args[1:], out, diag, display(recallUsage))
 	}
 	if len(args) > 0 && args[0] == "discover" {
-		return runDiscover(args[1:], out, diag)
+		return runDiscover(args[1:], out, diag, display(discoverUsage))
 	}
 	serving := len(args) > 0 && args[0] == "mcp"
 	help, command := usage, "explain"
@@ -45,7 +61,7 @@ func Run(args []string, out, diag io.Writer) int {
 	}
 	for _, arg := range args {
 		if arg == "--help" || arg == "-h" {
-			fmt.Fprintln(out, help)
+			fmt.Fprintln(out, display(help))
 			return 0
 		}
 	}

@@ -77,9 +77,33 @@ def check(pair, root):
     shutil.copytree(BOOTSTRAP / "sf-07/knowledge", root / "knowledge")
     before = snapshot(root)
 
-    help_text = compare(["--help"])
-    assert help_text.count(b"Usage: thingstead-forge ") == 5
-    compare(["bogus"], 2, help_text.splitlines(keepends=True)[0])
+    # Explicit help is the only stream that varies by command name.
+    def help_output(binary, args, argv0=None):
+        run = subprocess.run([argv0 or binary, *args], executable=binary, cwd=root, env={}, input=b"",
+                             capture_output=True, timeout=15, check=True)
+        assert not run.stderr, args
+        return run.stdout
+
+    commands = [["explain"], ["discover"], ["mcp", "serve"], ["recall"], ["init"]]
+    legacy = help_output(forge, ["--help"]).splitlines(keepends=True)
+    assert len(legacy) == len(commands)
+    branded = []
+    for command, line in zip(commands, legacy):
+        assert line.startswith(b"Usage: thingstead-forge " + " ".join(command).encode() + b" ")
+        branded.append(line.replace(b"thingstead-forge", b"bindrune", 1))
+        for flag in ("-h", "--help"):
+            assert help_output(forge, command + [flag]) == line
+            assert help_output(bindrune, command + [flag]) == branded[-1]
+        if command != ["init"]:
+            compare(command, 2, line)
+    for flag in ("-h", "--help"):
+        assert help_output(forge, [flag]) == b"".join(legacy)
+        assert help_output(bindrune, [flag]) == b"Bindrune by Thingstead\n\n" + b"".join(branded)
+    for name in ("tforge", "bind", "Bindrune", "bindrune/", "bindrune/forge", "bindrune\x1b[2J"):
+        assert help_output(bindrune, ["--help"], name) == b"".join(legacy)
+        for command, line in zip(commands, legacy):
+            assert help_output(bindrune, command + ["-h"], name) == line
+    compare(["bogus"], 2, legacy[0])
     subject = ["git-shelf", "--repo", "git-shelf=./git-shelf",
                "--repo", "homebrew-tap=./homebrew-tap", "--source", "Thingstead/git-shelf"]
     fmt = ["--format", "json"]
