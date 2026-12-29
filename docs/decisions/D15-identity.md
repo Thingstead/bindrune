@@ -182,3 +182,69 @@ on objections, new conflicts, loss of name control or changed evidence.
 Before cutover, withdraw by recording a superseding decision that
 identifies the guidance to restore. No implementation, calibration, migration,
 activation, infrastructure change or release is authorized.
+
+## Restricted directory handles
+
+**29 December 2026 UTC · Lead @jwill824 · Accepted for specification only**
+
+[Proposal #171](https://github.com/Thingstead/thingstead-forge/issues/171)
+and its [lead disposition](https://github.com/Thingstead/thingstead-forge/issues/171#issuecomment-8199447778)
+record the solo review, reviewed revision, alternatives, feedback and
+independent assessment. The lead decided early to investigate whether
+read-only preview can refuse a replacement before inspecting its contents.
+
+For read-only `thingstead-forge init` and `bindrune init`, the specification
+allows one restricted request per inspection, pinned parent and independently
+eligible route component. A replacement directory may expose limited identity
+metadata. Close the handle immediately on mismatch, before any child lookup.
+Keep the handle private and authorize each route before reuse. Preserve
+explicit roots and protected exclusions. No retries, fallback or extra discovery.
+
+### Access and evidence
+
+1. Establish local mount safety before contact. If automount, provider or
+   remote effects are uncertain, refuse without attempting acquisition.
+   Recheck the mount and original identity afterward.
+2. The initial handle must prevent enumeration. Reject a readable first
+   request even if denied. Prove baseline read and applicable search
+   permissions before any descendant attempt. Only an authorized listing
+   may derive a separate readable handle from the verified object. Verify
+   its identity before enumeration. Require containment throughout use.
+3. Under the existing policy, control C12 rejects even a denied replacement
+   attempt. Under the proposed RO-D2 policy, a safe refusal in the denial
+   control requires independent proof of eligibility, exact permitted flags,
+   one attempt, immediate exit 3 and zero descendant attempts. Missing
+   evidence blocks credit. A prohibited request fails under either policy.
+   Never relabel existing evidence.
+
+### Guided inspection and cancellation
+
+Under D33, show the following disclosure alongside the inspection question
+before initial and renewed confirmation. Require the complete scope and
+disclosure to be readable before enabling confirmation.
+
+```text
+Inspection only. We won’t change files.
+If a folder is replaced, we may check
+the replacement’s identity. We stop
+before looking inside it.
+```
+
+When an unsafe result precedes cancellation, the current guided flow can
+return 130. The specification requires exit 3 in that case and for a tie
+or uncertain order involving an unsafe result. Cancellation strictly first
+requires 130. Cleanup or terminal restoration failure overrides either
+with 3. Preserve safety evidence and one bounded diagnostic. Document the
+change for callers before activation. Streams require explicit arguments,
+no prompts and unread stdin. Inspection grants no write permission.
+
+### Scope and feedback
+
+Keep Stage A in force, G07 closed and `.tforge/` authoritative. Revisit
+D26 and D38 and reopen D36 before changing observer semantics. Preserve
+D34 and D35 guarantees and D37 scope. No platform is qualified. This decision
+authorizes no new access, experiments, implementation, migration or release.
+Withdraw the exception if proof fails and retain the zero-attempt rule.
+
+Keep #171 open through at least 5 January 2027 at 18:28 UTC. Consider later
+feedback and reopen affected decisions for objections or new evidence.
