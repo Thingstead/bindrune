@@ -8,14 +8,14 @@ import (
 
 const initUsage = "Usage: thingstead-forge init --workspace DIR --name ID --repo ID=DIR [--repo ID=DIR ...] [--format text|json]"
 
-func runInit(args []string, out, diag io.Writer) int {
+func runInit(args []string, out, diag io.Writer, help string) int {
+	if len(args) == 1 && (args[0] == "--help" || args[0] == "-h") {
+		return writeInit(out, diag, help+"\n", 0)
+	}
 	return runInitWithSource(args, os.Stdin, out, diag, builtinInitSource)
 }
 
 func runInitWithSource(args []string, stdin *os.File, out, diag io.Writer, source initSource) int {
-	if len(args) == 1 && (args[0] == "--help" || args[0] == "-h") {
-		return writeInit(out, diag, initUsage+"\n", 0)
-	}
 	in, exit := parseInitArgs(args, initDirectory)
 	if exit != 0 {
 		io.WriteString(diag, refused(exit).Stderr)

@@ -15,9 +15,9 @@ import (
 
 const discoverUsage = "Usage: thingstead-forge discover --repo ID=PATH [--repo ID=PATH ...] [--profile FILE] [--format text|json]"
 
-func runDiscover(args []string, out, diag io.Writer) int {
+func runDiscover(args []string, out, diag io.Writer, help string) int {
 	if len(args) == 1 && (args[0] == "--help" || args[0] == "-h") {
-		fmt.Fprintln(out, discoverUsage)
+		fmt.Fprintln(out, help)
 		return 0
 	}
 	flags := flag.NewFlagSet("discover", flag.ContinueOnError)

@@ -15,9 +15,9 @@ import (
 
 const recallUsage = "Usage: thingstead-forge recall ID --knowledge PATH [--repo ID=PATH --repo ID=PATH --source OWNER/REPO] [--format text|json]"
 
-func runRecall(args []string, out, diag io.Writer) int {
+func runRecall(args []string, out, diag io.Writer, help string) int {
 	if len(args) == 1 && (args[0] == "--help" || args[0] == "-h") {
-		fmt.Fprintln(out, recallUsage)
+		fmt.Fprintln(out, help)
 		return 0
 	}
 	flags := flag.NewFlagSet("recall", flag.ContinueOnError)
