@@ -52,36 +52,10 @@ jobs:
           go vet ./...
           go test -count=1 ./...
           go test -race -count=1 ./...
-      - name: Build and check the offline explanation
+      - name: Check both command names against the offline explanation and CLI fixtures
         run: |
-          go build -o "$RUNNER_TEMP/thingstead-forge" ./cmd/thingstead-forge
-          python3 - <<'PY'
-          import json
-          import os
-          import subprocess
-          import tempfile
-          from pathlib import Path
-
-          fixtures = Path("docs/bootstrap/sf-04")
-          cases = json.loads((fixtures / "cases.json").read_text())
-          matching = next(case for case in cases if case["id"] == "matching")
-          expected = json.loads((fixtures / "matched.json").read_text())
-          binary = Path(os.environ["RUNNER_TEMP"]) / "thingstead-forge"
-          with tempfile.TemporaryDirectory() as tmp:
-              root = Path(tmp)
-              (root / "git-shelf").mkdir()
-              formula = root / "homebrew-tap/Formula/git-shelf.rb"
-              formula.parent.mkdir(parents=True)
-              formula.write_bytes(matching["formula"].encode())
-              result = subprocess.run([
-                  binary, "explain", "git-shelf",
-                  "--repo", "git-shelf=./git-shelf",
-                  "--repo", "homebrew-tap=./homebrew-tap",
-                  "--source", "Thingstead/git-shelf", "--format", "json",
-              ], cwd=root, capture_output=True, check=True, timeout=15)
-              if result.stderr or json.loads(result.stdout) != expected:
-                  raise SystemExit("SF-04 CLI output differs from the approved fixture")
-          PY
+          pair=$(sh tools/build-bindrune.sh)
+          python3 tools/check_bindrune.py "$pair"
       - name: Verify offline source bundle with empty caches
         run: |
           archive=$(sh tools/offline-source.sh)

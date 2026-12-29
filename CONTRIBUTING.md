@@ -32,6 +32,14 @@ git diff --exit-code HEAD -- go.mod go.sum
 
 For an offline machine, verify the published checksum and unpack the offline source bundle. Skip dependency preparation. Its included vendor directory supplies the reviewed modules. Both paths use the commands below. See [D19](docs/decisions/D19-hybrid-dependencies.md) and the [third-party notices](THIRD_PARTY_NOTICES.md).
 
+For the [D15](docs/decisions/D15-identity.md) source-only compatibility check on macOS or Linux, run these commands from the prepared checkout as a nonprivileged user. The script builds Forge once in a fresh temporary directory and copies it as `bindrune`. Both names retain Forge usage text, MCP identity and `.tforge/` behavior. This does not install a command, change shell bindings or migrate workspaces.
+
+```sh
+pair=$(sh tools/build-bindrune.sh)
+"$pair/bindrune" --help
+python3 tools/check_bindrune.py "$pair"
+```
+
 Other platforms fail closed on filesystem reads until their containment behavior is verified. Run from the checkout root in a disposable shell. The race detector needs a supported host and a C compiler.
 
 ```sh
