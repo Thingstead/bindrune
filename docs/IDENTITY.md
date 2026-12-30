@@ -1,19 +1,20 @@
 # Stead · Product identity
 
-**Current identity · [Original D15](decisions/D15-identity.md)**
+**Rename preview · [D15](decisions/D15-identity.md#bindrune-specification)**
 
-The [Bindrune decision](decisions/D15-identity.md#bindrune-specification)
-selects **Bindrune by Thingstead** for future planning. Continue using
-Thingstead Forge and leave `.tforge/` in place. No new command, alias
-or workspace directory is available through this decision.
+Introduce **Bindrune by Thingstead** on first contact and **Bindrune** thereafter.
+The product was previously called Thingstead Forge. This visual change leaves
+the repository, Project, command names, workspace, distribution and service
+names in place. Public launch and trademark clearance remain separate decisions.
 
-Thingstead is the publisher. **Stead** is the family name for its software engineering tools and practices. **Thingstead Forge** is the open-source, local-first software factory. It implements the **STEAD Method**. Developers use **SteadKit**, the extension SDK, to add providers, blueprints and workflow stages.
+Thingstead is the publisher. **Stead** is the family name for its software engineering tools and practices. **Bindrune** is the open-source, local-first software factory. It implements the **STEAD Method**. Developers use **SteadKit**, the extension SDK, to add providers, blueprints and workflow stages.
 
-Use `~/thingstead-forge` as a visual signature. The mark belongs to Thingstead and evokes a developer's home directory. In a shell, `~/` expands to a path. Show proposed commands as `thingstead-forge init`, never as the visual signature. The primary command is `thingstead-forge`. The optional `tforge` shorthand invokes the same executable with identical arguments, configuration, permissions and exit status. Use the full command in scripts and installation examples. Offer the shorthand only by explicit opt-in and check for an existing executable, shell function or alias first. [Datadog also distributes a command named tforge](https://pkg.go.dev/github.com/DataDog/tforge/cmd/tforge). Leave existing commands untouched. The configuration directory name is independent of alias installation.
+Keep the Home Path mark with the Thingstead publisher link. In a shell, `~/` expands to a path. Show proposed commands as `thingstead-forge init`, never as the visual signature. The primary command is `thingstead-forge`. The optional `tforge` shorthand invokes the same executable with identical arguments, configuration, permissions and exit status. Use the full command in scripts and installation examples. Offer the shorthand only by explicit opt-in and check for an existing executable, shell function or alias first. [Datadog also distributes a command named tforge](https://pkg.go.dev/github.com/DataDog/tforge/cmd/tforge). Leave existing commands untouched. The configuration directory name is independent of alias installation.
 
 | Surface | Name |
 |---|---|
-| Product and organization Project | Thingstead Forge |
+| Product preview | Bindrune by Thingstead |
+| Existing organization Project | Thingstead Forge |
 | Public repository | `Thingstead/thingstead-forge` |
 | Product website | `forge.thingstead.io` |
 | Workspace settings | `.tforge/` |
@@ -23,7 +24,7 @@ The website and CLI are planned. The local demo accepts both spellings.
 
 ## Names in context
 
-- **Product** — Use Thingstead Forge consistently, including search titles, integration listings and issue templates.
+- **Product** — Use Bindrune in the README and landing preview. Preserve existing integration identifiers.
 - **Method** — STEAD expands to Specify, Translate, Execute, Assess, Deliver. Use title case for the family name Stead. The method can be documented and adopted independently.
 - **Interfaces** — Thingstead Forge Studio covers visual clients. Use Thingstead Forge CLI, Thingstead Forge Server and Thingstead Forge Runner for the corresponding distribution roles.
 - **Extension authors** — SteadKit names the SDK and contract tooling. A plugin built with SteadKit still declares its own publisher, compatibility, capabilities and permissions.
@@ -56,14 +57,23 @@ Nidavellir is the default dark theme for Thingstead Forge. The [design configura
 
 The proposed palette uses charcoal surfaces, ivory text, muted gold for focus and copper for attention. Communicate status in words as well as color. The theme name is agreed. The exact palette remains provisional. Keep the Thingstead Home Path mark as the publisher identity.
 
+## Bindrune mark
+
+03 pairs a mirrored R with a B on Thingstead’s Home Path slash. The short
+R leg follows the upper chevron. Keep the original 96-unit grid and leave
+one slash width of space around the symbol.
+
+Use [warm beige](brand/bindrune-beige.svg) on forest and
+[forest](brand/bindrune-forest.svg) on light backgrounds. Use the
+[outlined signature](../website/bindrune.svg) for the heading and the
+[square icon](../website/bindrune-app.svg) for avatars. The signature
+uses IBM Plex Sans Bold. Prefer IBM Plex Sans for copy and IBM Plex Mono
+for commands. The standalone demo falls back to local system fonts.
+
 ## Forge mark
 
-The **N3 snub-nosed hammer** identifies Thingstead Forge. Preserve the angle, paired rounded shoulders, short flat nose, softened corners, split handle and tilde. Keep the original viewBox and scale the mark proportionally.
-
-Use the [gold SVG](brand/forge-gold.svg) on dark backgrounds and the [ink SVG](brand/forge-ink.svg) on light backgrounds. Pair it with **Forge** when the Thingstead name is already visible. Give standalone uses the accessible name **Thingstead Forge**.
-
-Use the [Nidavellir app icon](brand/forge-app.svg) for launcher tiles. Keep its rounded background out of standalone marks.
+The N3 hammer remains a historical asset for earlier Forge materials.
 
 ### Using the name and logo
 
-Use the Forge mark to identify Thingstead Forge in documentation, articles and links. Keep the Thingstead publisher mark separate. For a fork, integration or hosted service, use your own name and icon as the primary identity. Describe compatibility in plain language and avoid implying that Thingstead operates or endorses the offering. See [governance](../GOVERNANCE.md) for stewardship and [the license](../LICENSE) for project terms.
+Use the Bindrune mark to identify Bindrune in documentation, articles and links. Keep the Thingstead publisher mark separate. For a fork, integration or hosted service, use your own name and icon as the primary identity. Describe compatibility in plain language and avoid implying that Thingstead operates or endorses the offering. See [governance](../GOVERNANCE.md) for stewardship and [the license](../LICENSE) for project terms.
