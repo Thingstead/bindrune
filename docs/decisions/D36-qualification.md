@@ -88,3 +88,48 @@ Keep these records outside the 416-ID matrix. No full-target qualification,
 SF-31 entry, production activation or release follows. Suspend dependent
 work on missing controls, changed pins or regression until reverified.
 Withdrawal restores the original sequence. Retain prior records for audit.
+
+## Bindrune preview evidence
+
+[Decision and solo review](README.md#bindrune-qualification-review) ·
+[SF-20 preview contract](../bootstrap/sf-20/ownership.md#bindrune-preview-specification)
+
+For #182, retain the public and trusted claim separation, variant inventory,
+independent custody, replay and teardown rules above. Freeze a separate
+evidence version before collection. Never transfer historical verdicts.
+
+### Refusal and completion
+
+Require a machine-checkable outcome table for each subject, target, layout,
+command, boundary role and inspection phase, including refresh. Specify the
+required sequence and rechecks, decisive result, permitted cleanup and
+forbidden subsequent operations. Bind each attempt to its route, pinned
+parent identity, descriptor generation, exact child name, operation, flags,
+order and result. A set of parent paths cannot prove coverage of both names.
+
+| Boundary and result | Evidence required |
+| --- | --- |
+| Fresh destination | Prove both `.tforge` and `.bind` absent before crediting eligibility. |
+| First destination child occupied | Refuse immediately, even when the fixture contains both. Never inspect the second to confirm. |
+| Second destination child occupied | Show the first absence and the second collision, then stop. |
+| Authorized route or selected checkout | Check only eligible markers. A checkout seed alone is allowed. Refuse on a workspace marker. Exclude both protected trees before dispatching children. |
+| Unsafe or indeterminate boundary | Stop inspection and require refusal. Missing observer evidence cannot establish a safe refusal. |
+
+Credit only the required sequence through the decisive event. Allow only
+specified cleanup and reporting afterward, with observation through teardown.
+Test omissions, duplicate or reordered events, wrong parents, replay between
+phases, pre-consent attempts, sibling searches, protected enumeration, fallback,
+writes and network activity. Reject unauthorized attempts even when denied.
+
+### Compatibility and writer isolation
+
+Verify equivalent previews for both names and existing opt-in aliases in
+both layouts, including text, JSON, guided review, refresh and cancellation.
+Check `factory/v1alpha2` AdoptionPlan for planned exit 0 and decision-only
+exit 5. Verify canonical digests and exact document bytes independently.
+Catalog, Profile and Workspace retain `factory/v1alpha1`.
+
+Require rejection of mixed paths, relabeled legacy plans, unknown versions
+and stale approvals. Present otherwise valid new previews independently to
+SF-28 and SF-29. Each must refuse without mutation. These requirements grant
+no writer access or progression beyond the existing D36 gates.

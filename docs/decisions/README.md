@@ -187,6 +187,41 @@ Keep #163 open for feedback through at least 3 January 2027 at 15:19:27 UTC.
 Honor prior invitations and consider later evidence. Reopen on material
 objections or evidence that the claims cannot be separated.
 
+## Bindrune qualification review
+
+**Accepted for specification only · 30 December 2026 UTC · @jwill824**
+
+[Proposal #182](https://github.com/Thingstead/bindrune/issues/182)
+· [Lead disposition](https://github.com/Thingstead/bindrune/issues/182#issuecomment-8233674854)
+· [Reviewed main cd59dc9](https://github.com/Thingstead/bindrune/tree/cd59dc96665b38ff3b202695ff90ca59f46b277c)
+
+Reopen only [D36 preview evidence](D36-qualification.md#bindrune-preview-evidence)
+and [D37 checkout preservation](D37-self-adoption.md#bindrune-checkout-preservation)
+for the [D15 preview specification](D15-identity.md#bindrune-read-only-adoption-previews).
+Under the [solo-maintainer process](../../GOVERNANCE.md#solo-maintainer-process),
+GitHub showed only @jwill824 as administrator, collaborator, contributor
+and pull request author. No objections were present. The lead decided early
+because evidence requirements can be settled before conversion. Replacing
+the legacy check risks missing old workspaces. Allowing both names while
+recording only the parent can hide a missing check.
+
+Independent review found no specification blocker. D36 incorporates both
+clarifications on refusal sequences and negative compatibility tests.
+All 63 existing SF-30 tests passed. Synthetic traces showed that the current
+checker credited duplicate and reordered legacy probes. All 13 historical
+SF-31 pins matched their original revision. On reviewed main, three protected
+paths were absent, two SVGs differed and three input manifests differed.
+These checks establish neither platform safety nor qualification.
+
+Preserve #171, the closed G07 gate, explicit roots and one in-process
+coordinator. No implementation, new access, live qualification, migration,
+activation or release is authorized. Withhold activation if proof fails.
+This leaves the legacy blind spot in place and moves no data.
+
+Keep #182 open through at least 6 January 2027 at 19:39:47 UTC and honor
+#180 through at least 6 January 2027 at 18:51:49 UTC. Consider later feedback
+and reopen affected decisions for objections or material new evidence.
+
 ## Still open
 
 Confirm the preferred SQLite candidate before production adoption. Evaluate isolation backends and the scheduler through the [two spikes](../SPIKES.md). Decide how to authenticate a shared installation, what role mappings to support, and which worker isolation guarantees are available on each OS. Determine recovery targets, retention periods and public package boundaries. Keep these choices provisional until evaluated.
