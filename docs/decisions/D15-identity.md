@@ -276,3 +276,50 @@ This supersedes the repository deferral and workspace candidate status above.
 
 Keep feedback open through at least 6 January 2027 at 02:46:15 UTC.
 Reopen affected decisions for objections or new evidence.
+
+## Bindrune read-only adoption previews
+
+**30 December 2026 UTC · Lead @jwill824 · Accepted for specification only**
+
+[Proposal #180](https://github.com/Thingstead/bindrune/issues/180) and its
+[lead disposition](https://github.com/Thingstead/bindrune/issues/180#issuecomment-8231549586)
+extend #175 for fresh previews. Both command names and existing opt-in
+aliases must use the same [SF-20 preview rules](../bootstrap/sf-20/ownership.md#bindrune-preview-specification).
+The current runtime contract remains in force. This decision grants no new
+access, implementation, activation, conversion, write or release authority.
+
+### Solo review and evidence
+
+At [reviewed main c98b6fa](https://github.com/Thingstead/bindrune/tree/c98b6fa9503feb0c0bd3e4b1a2b5b896b8a96922),
+GitHub showed only @jwill824 as collaborator, administrator, contributor
+and pull request author. No objections were present. Under the
+[solo-maintainer process](../../GOVERNANCE.md#solo-maintainer-process),
+the lead decided early because preview rules can be specified independently
+of conversion. Waiting for conversion delays #175. Replacing the legacy
+check alone misses old workspaces. Command-specific or first-match selection
+can give the same workspace competing owners.
+
+Independent review found no blocker and identified three requirements
+incorporated below. In 32 synthetic macOS ARM64 JSON invocations on the
+reviewed tree, both commands in both layouts overlooked a lone
+`.bind/workspace.yaml` at the destination or in a selected checkout.
+They refused the legacy marker. Fixture snapshots matched before and after.
+This baseline cannot establish transient access or write behavior, network
+isolation, race safety, terminal parity or platform qualification.
+
+### Conditions before activation
+
+1. Version the plan independently of its documents. Verify canonical bytes,
+   paths and digests, including the case with unresolved choices.
+2. Keep version-specific preview validation and rendering separate from
+   SF-28 and SF-29 writer admission. Prove refusal without mutation.
+3. Revisit D26 and D38 and reopen [D36](D36-qualification.md) before changing
+   observer semantics. Require reviewed changes and passing positive and
+   negative controls before activation. Demonstrate exact authorized probes
+   and detection of sibling searches, protected traversal, denied unauthorized
+   attempts and fallback. Preserve historical evidence, #171 and the closed
+   G07 gate. No platform is qualified by this decision.
+
+Keep #180 open for feedback through at least 6 January 2027 at 18:51:49 UTC.
+Consider later feedback and reopen affected decisions for objections or
+new evidence.

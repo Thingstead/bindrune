@@ -18,7 +18,7 @@ Status applies to the decision, not to an implemented feature. The agreed princi
 | [D12](D12-aspire.md) | Accepted | Optional Aspire environment for distributed development |
 | [D13](D13-open.md) | Accepted | Complete open-source and independently self-hostable factory |
 | [D14](D14-stewardship.md) | Accepted | Apache-2.0, Thingstead stewardship, DCO, decentralized extensions, Thingstead Forge Cloud and GitHub tracking |
-| [D15](D15-identity.md#bindrune-repository-and-workspace) | Accepted in part | Prepare the in-place Bindrune rename. Select `.bind/` for workspace migration. [Restricted directory handles](D15-identity.md#restricted-directory-handles) remain specification only. |
+| [D15](D15-identity.md#bindrune-repository-and-workspace) | Accepted in part | Rename the repository to Bindrune. [Read-only adoption previews](D15-identity.md#bindrune-read-only-adoption-previews) targeting `.bind/` and [restricted directory handles](D15-identity.md#restricted-directory-handles) remain specification only. |
 | [D16](D16-explain.md) | Accepted | Stateless Go explanation query, explicit roots and a built-in literal reader |
 | [D17](D17-discovery.md) | Accepted | Bounded discovery and observed, configured and effective practices |
 | [D18](D18-mcp-query-parity.md) | Accepted | One scoped dependency query for CLI and read-only MCP |

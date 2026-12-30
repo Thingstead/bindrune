@@ -6,6 +6,8 @@
 `.bind/` to replace `.tforge/`. The following contract governs existing
 workspaces and previews until the replacement is approved for use.
 Do not probe, create or convert a second directory under this decision.
+The [Bindrune preview specification](#bindrune-preview-specification)
+below does not change these runtime rules.
 
 ## Read scope and write scope
 
@@ -69,3 +71,46 @@ Reconcile last accepted baseline, current settings and new evidence. Retain
 human edits. Missing evidence never implies removal. Rollback is a separately
 reviewed inverse diff limited to unchanged owned outputs. Stop on later edits,
 never recursively delete C and never rewrite unrelated files.
+
+## Bindrune preview specification
+
+[Decision #180](../../decisions/D15-identity.md#bindrune-read-only-adoption-previews)
+applies to future read-only `init` previews. Activation requires separate
+review and the D15 evidence above. Preserve explicit roots, pinned parents,
+containment, case and alias protections, existing budgets and offline operation.
+
+| Fresh destination | Required preview behavior |
+| --- | --- |
+| Both `.tforge/` and `.bind/` proven absent | Eligible for planning after the remaining checks pass. |
+| Either exists, even empty or containing only a seed | Refuse and preserve it. Direct legacy owners to separate review. |
+| Both exist | Refuse without selecting, merging or retrying. |
+| Unsafe or indeterminate boundary | Refuse with exit 3. |
+
+Limit additional checks to the corresponding exact `.bind` checks wherever
+onboarding checks `.tforge`. Never list the destination or search siblings.
+Reject selected roots at or below either protected tree. On authorized routes
+and in selected repositories, check only the corresponding ownership markers.
+Reject nested markers and unsafe or uncertain results. In an already permitted
+listing, check authority before dispatching any child and exclude both trees
+from onboarding discovery. A checkout seed or theme alone is allowed.
+Preserve ordinary discovery. Repeat the checks on refresh and require a new
+explicit destination after collision refusal.
+
+Use `factory/v1alpha2` for AdoptionPlan alone, including decision-only plans
+with no changes. Keep Catalog, Profile and Workspace at `factory/v1alpha1`.
+The only planned creation paths are `.bind/catalog.yaml`,
+`.bind/profiles/engineering.yaml` and `.bind/workspace.yaml`. Bind the plan
+version and exact paths into the canonical digest. Verify document bytes and
+versions independently. Require equivalent plans across both command names,
+text, JSON and guided review. Preserve historical plans and evidence unchanged.
+
+Validate and render by version. Reject mixed paths, relabeled legacy plans,
+unknown versions and stale approvals. Test SF-28 and SF-29 independently
+with otherwise valid new previews. Both must refuse without mutation.
+
+Preview reversal moves no data and restores the legacy blind spot.
+Conversion requires separate approval, exclusion of old writers for the
+converted workspace's lifetime, one protected authority across both names,
+verified ownership and target absence. A new lock cannot constrain an
+independent old writer. Require the consent, recovery and inverse review
+above. Never use an older executable to recover a converted workspace.
