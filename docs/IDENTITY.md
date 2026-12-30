@@ -63,6 +63,10 @@ The proposed palette uses charcoal surfaces, ivory text, muted gold for focus an
 R leg follows the upper chevron. Keep the original 96-unit grid and leave
 one slash width of space around the symbol.
 
+Keep the B, shared slash and lettering at full contrast. The mirrored R
+uses a solid 60% foreground mix with 40% background in sRGB. Use #9B9687
+on Forest (#141813) and #6E6C60 on Warm Beige (#F5EAD4).
+
 Use [warm beige](brand/bindrune-beige.svg) on forest and
 [forest](brand/bindrune-forest.svg) on light backgrounds. Use the
 [outlined signature](../website/bindrune.svg) for the heading and the
