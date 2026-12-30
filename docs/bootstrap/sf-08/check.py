@@ -60,6 +60,11 @@ linux = read(HERE / "examples/linux.json")
 both = read(HERE / "examples/linux-macos.json")
 manifest(linux)
 manifest(both)
+for example in (linux, both):
+    if example["source"]["repository"] != "Thingstead/bindrune":
+        raise ValueError("unexpected preview repository")
+    for other in ("Thingstead/thingstead-forge", "Other/bindrune", "thingstead/bindrune"):
+        reject(manifest, dict(example, source=dict(example["source"], repository=other)))
 if both["artifacts"][0]["os"] != "linux" or len(both["artifacts"]) != 4:
     raise ValueError("expected both targets")
 if len(linux["artifacts"]) != 3 or linux["artifacts"][0]["os"] != "linux":

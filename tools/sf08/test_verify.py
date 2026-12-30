@@ -5,6 +5,8 @@ from tempfile import TemporaryDirectory
 import tarfile
 import unittest
 
+from jsonschema import ValidationError
+
 from spikes.sf09a.run import ENV, ROOT, command
 from tools.sf08 import packaging, verify as v
 
@@ -125,6 +127,21 @@ class FinalBytes(unittest.TestCase):
             build = dict(recipe=recipe, generations=[generation, generation])
             candidate.write(root / "demo", cls.revision, version, [(row, build, archives)], rehearsal=True)
             cls.files = v.read(root / "demo", None)
+
+    def test_reject_legacy_manifest_even_with_fresh_checksums(self):
+        from tools.sf08 import candidate
+
+        key = "assets/release-manifest.json"
+        doc = v.parse(self.files[key])
+        self.assertEqual(doc["source"]["repository"], "Thingstead/bindrune")
+        doc["source"]["repository"] = "Thingstead/thingstead-forge"
+        stale = dict(self.files)
+        stale[key] = candidate.encode(doc)
+        assets = {k.removeprefix("assets/"): data for k, data in stale.items()
+                  if k.startswith("assets/") and k != "assets/SHA256SUMS"}
+        stale["assets/SHA256SUMS"] = candidate.checksums(assets)
+        with self.assertRaises(ValidationError):
+            v.inspect(stale, self.revision, True)
 
     def test_s05_v01_complete_and_corrupt(self):
         binary, offline = v.inspect(self.files, self.revision, True)

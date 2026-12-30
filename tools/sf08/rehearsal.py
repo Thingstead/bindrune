@@ -9,7 +9,7 @@ from jsonschema import Draft202012Validator, ValidationError
 
 SPEC = Path(__file__).resolve().parents[2] / "docs/bootstrap/sf-08"
 SCHEMA = Draft202012Validator(json.loads((SPEC / "release-manifest.schema.json").read_bytes()))
-REPO = "Thingstead/thingstead-forge"
+REPO = "Thingstead/bindrune"
 MANIFEST = "assets/release-manifest.json"
 QUALIFICATION = "linux_amd64-qualification.json"
 BUILD = "linux_amd64-build.json"

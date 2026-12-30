@@ -8,6 +8,25 @@ Go toolchain can build and test the offline source without registry access.
 The proposed first preview is `v0.1.0-alpha.1`. No tag or release exists by
 virtue of this document.
 
+## Repository transition
+
+[Decision #175](https://github.com/Thingstead/thingstead-forge/issues/175#issuecomment-8207812663)
+changes the source of new candidate manifests to `Thingstead/bindrune`.
+Activate this revision only in the coordinated rename window. The preflight
+refuses the old name. Preserve the Go module path, product field, executable,
+archive names and v1alpha1 structure under the current packaging contract.
+
+Use fresh retained inputs from protected main after cutover. Match both the
+run and its head repository to owner 22893356 and repository 1503681681.
+Require both repository IDs on the artifact and the exact source name in
+the manifest. A redirect cannot transfer approval. Search both names for
+existing tag reservations before allocating the same version. Stop on any
+conflict or incomplete evidence. Preserve earlier bytes, pins and decisions
+with their original revision. Never rewrite or reuse them for a new build.
+
+On reversal pause preview dispatch, restore the matching pre-transition
+policy and repository name, and start again on a clean main revision.
+
 ## Candidate selection and freeze
 
 1. Select a full clean main commit, a previously unused alpha version and a

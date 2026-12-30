@@ -15,7 +15,7 @@ from .packaging import GO, PRODUCT, generation, recipe, sha
 SPEC = ROOT / "docs/bootstrap/sf-08"
 TARGETS = ["linux/amd64", "darwin/arm64"]
 MANIFEST = "release-manifest.json"
-REPO = "Thingstead/thingstead-forge"
+REPO = "Thingstead/bindrune"
 
 
 def encode(doc):

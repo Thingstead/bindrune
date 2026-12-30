@@ -36,7 +36,7 @@
       ],
       "properties": {
         "repository": {
-          "const": "Thingstead/thingstead-forge"
+          "const": "Thingstead/bindrune"
         },
         "revision": {
           "type": "string",

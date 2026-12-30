@@ -19,6 +19,16 @@ NAMES = {"observation.json", "candidate/build.json", "candidate/qualification.js
 
 def origin(meta, run, revision, artifact, digest):
     source = meta["workflow_run"]
+    for key in ("repository", "head_repository"):
+        repo = run.get(key)
+        check(isinstance(repo, dict) and repo.get("full_name") == candidate.REPO
+              and type(repo.get("id")) is int and repo["id"] == 1503681681
+              and isinstance(repo.get("owner"), dict)
+              and type(repo["owner"].get("id")) is int and repo["owner"]["id"] == 22893356,
+              "unexpected retention repository")
+    for key in ("repository_id", "head_repository_id"):
+        check(type(source.get(key)) is int and source[key] == 1503681681,
+              "unexpected artifact repository")
     check(str(meta["id"]) == artifact and meta["expired"] is False
           and meta["digest"] == "sha256:" + digest
           and run["id"] == source["id"] and run["conclusion"] == "success"

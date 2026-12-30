@@ -18,9 +18,12 @@ class Admission(unittest.TestCase):
         self.path = self.root / "bundle.zip"
         self.meta = dict(id=12, expired=False, digest="sha256:" + "a"*64,
                          name="unsigned-linux-abc-23-1",
-                         workflow_run=dict(id=23, head_branch="main", head_sha="abc"))
+                         workflow_run=dict(id=23, head_branch="main", head_sha="abc",
+                                           repository_id=1503681681, head_repository_id=1503681681))
+        repo = dict(full_name="Thingstead/bindrune", id=1503681681, owner=dict(id=22893356))
         self.run = dict(id=23, run_attempt=1, head_sha="abc", head_branch="main",
                         event="workflow_dispatch", conclusion="success",
+                        repository=repo, head_repository=repo,
                         path=".github/workflows/retain-linux-preview.yml")
 
     def test_origin(self):
@@ -33,6 +36,33 @@ class Admission(unittest.TestCase):
         for key in self.run:
             with self.assertRaises(RuntimeError):
                 check(self.meta, dict(self.run, **{key: None}))
+
+    def test_repository_substitution(self):
+        for key in ("repository", "head_repository"):
+            for change in (dict(full_name="Thingstead/thingstead-forge"),
+                           dict(full_name="Other/bindrune"), dict(id=1),
+                           dict(full_name="Thingstead/Bindrune"), dict(owner=dict(id="22893356")),
+                           dict(owner=dict(id=1)), dict(owner=None), dict(id="1503681681")):
+                bad = dict(self.run, **{key: dict(self.run[key], **change)})
+                with self.subTest(key=key, change=change), self.assertRaises(RuntimeError):
+                    a.origin(self.meta, bad, "abc", "12", "a"*64)
+        for key in ("repository_id", "head_repository_id"):
+            for value in (None, 1, "1503681681"):
+                source = dict(self.meta["workflow_run"], **{key: value})
+                with self.subTest(key=key, value=value), self.assertRaises(RuntimeError):
+                    a.origin(dict(self.meta, workflow_run=source), self.run, "abc", "12", "a"*64)
+
+    def test_missing_repository_ids(self):
+        for key in ("repository", "head_repository"):
+            repo = dict(self.run[key])
+            del repo["id"]
+            with self.subTest(key=key), self.assertRaises(RuntimeError):
+                a.origin(self.meta, dict(self.run, **{key: repo}), "abc", "12", "a"*64)
+        for key in ("repository_id", "head_repository_id"):
+            source = dict(self.meta["workflow_run"])
+            del source[key]
+            with self.subTest(key=key), self.assertRaises(RuntimeError):
+                a.origin(dict(self.meta, workflow_run=source), self.run, "abc", "12", "a"*64)
 
     def test_exact_transport(self):
         for extra in ("../escape", "other", None):
@@ -105,14 +135,14 @@ class SourceIdentity(unittest.TestCase):
         script = Path(__file__).resolve().with_name("check-source.sh")
         schema = Path("docs/bootstrap/sf-08/release-manifest.schema.json")
         frozen = (script.parents[2] / schema).read_bytes()
-        original = "Thingstead/thingstead-forge"
+        original = "Thingstead/bindrune"
         with TemporaryDirectory() as temp:
             target = Path(temp) / schema
             target.parent.mkdir(parents=True)
             for repo, data, allowed in (
                 (original, frozen, True),
-                ("Thingstead/bindrune", frozen, False),
-                ("Other/thingstead-forge", frozen, False),
+                ("Thingstead/thingstead-forge", frozen, False),
+                ("Other/bindrune", frozen, False),
                 (original, b"{}", False),
                 (original, b"{", False),
                 ("", frozen, False),

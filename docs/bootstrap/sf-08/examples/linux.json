@@ -4,7 +4,7 @@
   "version": "0.1.0-alpha.1",
   "channel": "alpha",
   "source": {
-    "repository": "Thingstead/thingstead-forge",
+    "repository": "Thingstead/bindrune",
     "revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
   },
   "toolchain": {
