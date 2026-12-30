@@ -1,6 +1,6 @@
 # Thingstead open-source product blueprint
 
-Use this when the repository and its planning board are intended to be public. The [blueprint](Blueprint.yaml) describes capabilities. A [project seed](../../.tforge/project.yaml) supplies names and a milestone. The [schema](ProjectSeed.schema.json) is an experimental companion to the core contracts. The [backlog](../../docs/bootstrap/BACKLOG.csv) supplies issue content and relationships.
+Use this when the repository and its planning board are intended to be public. The [blueprint](Blueprint.yaml) describes capabilities. A [project seed](../../.bind/project.yaml) supplies names and a milestone. The [schema](ProjectSeed.schema.json) is an experimental companion to the core contracts. The [backlog](../../docs/bootstrap/BACKLOG.csv) supplies issue content and relationships.
 
 Copy the two inputs for another project. Replace owner, repository, description, topics, title and milestone. Issue keys must be unique, for example APP-01. Leave Milestone empty for work beyond the first milestone. Run from the root.
 

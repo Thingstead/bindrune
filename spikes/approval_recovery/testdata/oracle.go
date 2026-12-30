@@ -7,7 +7,7 @@ import (
 	"os"
 	"strings"
 
-	a "github.com/Thingstead/thingstead-forge/internal/approval"
+	a "github.com/Thingstead/bindrune/internal/approval"
 )
 
 type input struct {

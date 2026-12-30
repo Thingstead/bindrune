@@ -11,7 +11,7 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/Thingstead/thingstead-forge/internal/workspace"
+	"github.com/Thingstead/bindrune/internal/workspace"
 )
 
 type Repository struct {

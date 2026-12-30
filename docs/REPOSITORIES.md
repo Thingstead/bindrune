@@ -2,11 +2,12 @@
 
 **Accepted strategy** · Begin with one new public product repository, plus private operational configuration when shared execution starts. Keep product contracts, examples and executable behavior in the same review while interfaces are changing. Proposed names do not imply availability or creation.
 
-## First public repository · Thingstead/thingstead-forge
+## First public repository · Thingstead/bindrune
 
 ```text
-thingstead-forge/
-  cmd/thingstead-forge/          command wiring for CLI, MCP, daemon, server and worker
+bindrune/
+  cmd/thingstead-forge/   compatibility entry point
+  cmd/bindrune/           command wiring for CLI, MCP, daemon, server and worker
   internal/
     app/                   workspace commands, queries and authorization
     havn/                  workspace membership and root binding
@@ -50,7 +51,7 @@ This is a target map. Create a package when its first behavior exists. Use one G
 | Thingstead/steadkit | When SDK consumers need independent releases or maintainers | Move public SDK helpers and protocol ownership together, pin the consumed version and retain compatibility fixtures in Thingstead Forge. |
 | Thingstead/stave | When multiple real consumers share components | Versioned design packages, token sources, examples and migration notes. Keep the resolver in Thingstead Forge. |
 | Thingstead/engineering-profile | When Thingstead publishes its reusable practices | Public opinionated profile referencing reviewed versions. Keep basic defaults bundled for offline onboarding. |
-| Thingstead/thingstead-forge-studio | If GUI releases and permissions diverge | Visual clients generated against the supported API. Start in the product tree if the release cycle is shared. |
+| Thingstead/bindrune-studio | If GUI releases and permissions diverge | Visual clients generated against the supported API. Start in the product tree if the release cycle is shared. |
 
 The operator selects a reviewed infrastructure binding for the target organization. A product blueprint cannot grant itself organization access. Protect infrastructure credentials and production policies outside the candidate checkout.
 

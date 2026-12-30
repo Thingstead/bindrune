@@ -40,7 +40,7 @@ fixtures on macOS or Linux. Run it with a locally built trusted executable.
 
 ```sh
 scratch=$(mktemp -d)
-go build -o "$scratch/forge" ./cmd/thingstead-forge
+go build -o "$scratch/forge" ./cmd/bindrune
 uv run --frozen python tools/check_guided.py "$scratch/forge"
 ```
 

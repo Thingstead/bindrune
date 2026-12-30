@@ -8,7 +8,7 @@ import (
 	"path"
 	"slices"
 
-	"github.com/Thingstead/thingstead-forge/internal/rune"
+	"github.com/Thingstead/bindrune/internal/rune"
 )
 
 // ManagerSelection is the coordinator's projection of an active replan

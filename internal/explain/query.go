@@ -7,8 +7,8 @@ import (
 	"fmt"
 	"regexp"
 
-	"github.com/Thingstead/thingstead-forge/internal/fjord/homebrew"
-	"github.com/Thingstead/thingstead-forge/internal/workspace"
+	"github.com/Thingstead/bindrune/internal/fjord/homebrew"
+	"github.com/Thingstead/bindrune/internal/workspace"
 )
 
 type Result struct {

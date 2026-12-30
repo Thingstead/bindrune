@@ -13,11 +13,13 @@ Start with a question a maintainer might ask before renaming a release archive.
 
 Our [first milestone](docs/bootstrap/M1.md) will trace a Git Shelf archive to its Homebrew formula, show the evidence, and flag it when the source changes. A formula reference can explain the dependency. A successful install needs separate evidence.
 
-The rename from Thingstead Forge is in progress. The repository remains `Thingstead/thingstead-forge`. Keep using `thingstead-forge`, with `tforge` as an opt-in shorthand. The workspace configuration lives in [`.tforge/`](.tforge/project.yaml). See the [identity guide](docs/IDENTITY.md).
+Build `github.com/Thingstead/bindrune` from a trusted checkout with `go build ./cmd/bindrune`. The legacy `./cmd/thingstead-forge` target remains available. Both commands use the same planner.
+
+This repository keeps its seed and design files in [`.bind/`](.bind/project.yaml). These files do not mark a managed workspace. The current `init` preview still targets `.tforge/`. Do not move existing workspace data by hand. See [workspace ownership](docs/bootstrap/sf-20/ownership.md).
 
 ## Try the project preview today
 
-Preview the project plan from the [seed](.tforge/project.yaml) and [backlog](docs/bootstrap/BACKLOG.csv). The Python tool reads local files and prints JSON. It needs no credentials and makes no changes on GitHub.
+Preview the project plan from the [seed](.bind/project.yaml) and [backlog](docs/bootstrap/BACKLOG.csv). The Python tool reads local files and prints JSON. It needs no credentials and makes no changes on GitHub.
 
 From the root of a trusted checkout with Python 3.11+ and uv installed, prepare the locked dependencies once. This step may need internet access.
 

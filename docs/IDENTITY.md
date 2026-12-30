@@ -3,24 +3,23 @@
 **Rename preview · [D15](decisions/D15-identity.md#bindrune-specification)**
 
 Introduce **Bindrune by Thingstead** on first contact and **Bindrune** thereafter.
-The product was previously called Thingstead Forge. This visual change leaves
-the repository, Project, command names, workspace, distribution and service
-names in place. Public launch and trademark clearance remain separate decisions.
+The product was previously called Thingstead Forge. The repository and Go module are now `Thingstead/bindrune` and `github.com/Thingstead/bindrune`, respectively. Public launch and trademark clearance remain separate decisions.
 
 Thingstead is the publisher. **Stead** is the family name for its software engineering tools and practices. **Bindrune** is the open-source, local-first software factory. It implements the **STEAD Method**. Developers use **SteadKit**, the extension SDK, to add providers, blueprints and workflow stages.
 
-Keep the Home Path mark with the Thingstead publisher link. In a shell, `~/` expands to a path. Show proposed commands as `thingstead-forge init`, never as the visual signature. The primary command is `thingstead-forge`. The optional `tforge` shorthand invokes the same executable with identical arguments, configuration, permissions and exit status. Use the full command in scripts and installation examples. Offer the shorthand only by explicit opt-in and check for an existing executable, shell function or alias first. [Datadog also distributes a command named tforge](https://pkg.go.dev/github.com/DataDog/tforge/cmd/tforge). Leave existing commands untouched. The configuration directory name is independent of alias installation.
+Keep the Home Path mark with the Thingstead publisher link. In a shell, `~/` expands to a path. Build `bindrune` from `./cmd/bindrune`. Existing scripts can still build `./cmd/thingstead-forge`. The optional `tforge` shorthand invokes the same executable with identical arguments, configuration, permissions and exit status. Use the full command in scripts and installation examples. Offer the shorthand only by explicit opt-in and check for an existing executable, shell function or alias first. [Datadog also distributes a command named tforge](https://pkg.go.dev/github.com/DataDog/tforge/cmd/tforge). Leave existing commands untouched. The configuration directory name is independent of alias installation.
 
 | Surface | Name |
 |---|---|
 | Product preview | Bindrune by Thingstead |
 | Existing organization Project | Thingstead Forge |
-| Public repository | `Thingstead/thingstead-forge` |
+| Public repository | `Thingstead/bindrune` |
 | Product website | `forge.thingstead.io` |
-| Workspace settings | `.tforge/` |
+| Repository seed and design | `.bind/` |
+| Managed workspace preview | `.tforge/` until [migration approval](bootstrap/sf-20/ownership.md) |
 | Managed offering | Thingstead Forge Cloud |
 
-The website and CLI are planned. The local demo accepts both spellings.
+The source build supports both command names. Distribution remains separate.
 
 ## Names in context
 
@@ -53,7 +52,7 @@ A maintainer opens **Workspace · Havn**, checks **Impact · Fjord**, and asks T
 
 ## Nidavellir
 
-Nidavellir is the default dark theme for Thingstead Forge. The [design configuration](../.tforge/design.yaml) selects the [initial token set](../.tforge/nidavellir.yaml). An explicit selection takes precedence. The default leaves light mode and the settings of managed repositories alone.
+Nidavellir is the default dark theme for Thingstead Forge. The [design configuration](../.bind/design.yaml) selects the [initial token set](../.bind/nidavellir.yaml). An explicit selection takes precedence. The default leaves light mode and the settings of managed repositories alone.
 
 The proposed palette uses charcoal surfaces, ivory text, muted gold for focus and copper for attention. Communicate status in words as well as color. The theme name is agreed. The exact palette remains provisional. Keep the Thingstead Home Path mark as the publisher identity.
 

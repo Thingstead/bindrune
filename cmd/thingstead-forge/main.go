@@ -3,7 +3,7 @@ package main
 import (
 	"os"
 
-	"github.com/Thingstead/thingstead-forge/internal/cli"
+	"github.com/Thingstead/bindrune/internal/cli"
 )
 
 func main() {

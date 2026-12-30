@@ -9,7 +9,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/Thingstead/thingstead-forge/internal/review"
+	"github.com/Thingstead/bindrune/internal/review"
 )
 
 func shared(t *testing.T, name string) []byte {

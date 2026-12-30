@@ -9,7 +9,7 @@ import (
 	"slices"
 	"testing"
 
-	"github.com/Thingstead/thingstead-forge/internal/workspace"
+	"github.com/Thingstead/bindrune/internal/workspace"
 )
 
 func TestOnboardingReaderInputs(t *testing.T) {

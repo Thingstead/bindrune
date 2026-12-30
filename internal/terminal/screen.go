@@ -5,7 +5,7 @@ package terminal
 import (
 	"strconv"
 
-	"github.com/Thingstead/thingstead-forge/internal/review"
+	"github.com/Thingstead/bindrune/internal/review"
 )
 
 var sections = [...]string{"Overview", "Catalog", "Practices", "Readiness", "History"}

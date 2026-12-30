@@ -3,6 +3,6 @@
 set -eu
 export GOTOOLCHAIN=local GOWORK=off GOPROXY=off GONOPROXY=none
 out=$(mktemp -d)
-go build -o "$out/thingstead-forge" ./cmd/thingstead-forge
-cp "$out/thingstead-forge" "$out/bindrune"
+go build -o "$out/bindrune" ./cmd/bindrune
+cp "$out/bindrune" "$out/thingstead-forge"
 printf '%s\n' "$out"

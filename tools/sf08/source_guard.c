@@ -18,7 +18,7 @@ int main(int argc, char **argv) {
         if (restrict_child()) _exit(2);
         if (build)
             execl("/go/bin/go", "go", "build", "-mod=vendor", "-o", "/tmp/forge",
-                  "./cmd/thingstead-forge", (char *)NULL);
+                  "./cmd/bindrune", (char *)NULL);
         else
             execl("/go/bin/go", "go", "test", "-mod=vendor", "-count=1", "./...", (char *)NULL);
         _exit(2);

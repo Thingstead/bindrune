@@ -7,7 +7,7 @@ import (
 	"reflect"
 	"testing"
 
-	"github.com/Thingstead/thingstead-forge/internal/presets"
+	"github.com/Thingstead/bindrune/internal/presets"
 )
 
 func proposal(t *testing.T, raw []byte, version string, edits map[string]any) presets.Proposal {

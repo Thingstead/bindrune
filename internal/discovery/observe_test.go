@@ -12,7 +12,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/Thingstead/thingstead-forge/internal/workspace"
+	"github.com/Thingstead/bindrune/internal/workspace"
 )
 
 func fixtures(t *testing.T) map[string]workspace.Inventory {

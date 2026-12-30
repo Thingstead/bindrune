@@ -51,7 +51,7 @@ func equal(t *testing.T, got, want any) {
 
 func buildForge(t *testing.T) string {
 	bin := filepath.Join(t.TempDir(), "forge")
-	build := exec.CommandContext(t.Context(), "go", "build", "-o", bin, "../../../cmd/thingstead-forge")
+	build := exec.CommandContext(t.Context(), "go", "build", "-o", bin, "../../../cmd/bindrune")
 	build.Env = append(os.Environ(), "GOTOOLCHAIN=local", "GOPROXY=off", "GOWORK=off")
 	if b, err := build.CombinedOutput(); err != nil {
 		t.Fatalf("build: %v %s", err, b)

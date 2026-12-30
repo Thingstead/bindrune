@@ -5,9 +5,9 @@ import (
 	"maps"
 	"slices"
 
-	"github.com/Thingstead/thingstead-forge/internal/onboarding"
-	"github.com/Thingstead/thingstead-forge/internal/presets"
-	"github.com/Thingstead/thingstead-forge/internal/ravn/readiness"
+	"github.com/Thingstead/bindrune/internal/onboarding"
+	"github.com/Thingstead/bindrune/internal/presets"
+	"github.com/Thingstead/bindrune/internal/ravn/readiness"
 )
 
 // initTarget describes the bound scope without transferring local authority.

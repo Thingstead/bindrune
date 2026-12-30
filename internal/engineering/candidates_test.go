@@ -6,7 +6,7 @@ import (
 	"slices"
 	"testing"
 
-	"github.com/Thingstead/thingstead-forge/internal/rune"
+	"github.com/Thingstead/bindrune/internal/rune"
 )
 
 func practicePolicy(in Inventory, rules map[string][]string, required bool) Policy {

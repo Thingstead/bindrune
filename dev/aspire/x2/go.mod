@@ -1,9 +1,9 @@
-module github.com/Thingstead/thingstead-forge/dev/aspire/x2
+module github.com/Thingstead/bindrune/dev/aspire/x2
 
 go 1.26.12
 
 require (
-	github.com/Thingstead/thingstead-forge v0.0.0
+	github.com/Thingstead/bindrune v0.0.0
 	github.com/dustin/go-humanize v1.1.0 // indirect
 	github.com/google/uuid v1.6.0 // indirect
 	github.com/lib/pq v1.12.3
@@ -17,4 +17,4 @@ require (
 	modernc.org/sqlite v1.64.0
 )
 
-replace github.com/Thingstead/thingstead-forge => ../../..
+replace github.com/Thingstead/bindrune => ../../..

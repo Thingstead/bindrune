@@ -94,7 +94,7 @@ def check(context):
             [b"go1.26.12", b"linux", b"amd64"], "wrong toolchain or cross build")
     expected = prepare(context)
     run("go", "build", "-mod=readonly", "-trimpath", "-o", context / "forge",
-        "./cmd/thingstead-forge", env=env)
+        "./cmd/bindrune", env=env)
     run("cc", "-static", "-O2", "-Wall", "-Wextra", "-Werror", "-std=c11",
         HERE / "guard.c", "-o", context / "guard")
     image = "sf09d-" + uuid.uuid4().hex

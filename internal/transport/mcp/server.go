@@ -10,7 +10,7 @@ import (
 	"io"
 	"log/slog"
 
-	"github.com/Thingstead/thingstead-forge/internal/explain"
+	"github.com/Thingstead/bindrune/internal/explain"
 	sdk "github.com/modelcontextprotocol/go-sdk/mcp"
 )
 

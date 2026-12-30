@@ -1,7 +1,7 @@
 apiVersion: factory/v1alpha1
 kind: DesignSystem
 metadata:
-  name: thingstead-forge
+  name: bindrune
   version: 0.1.0
 spec:
   themes: [nidavellir]

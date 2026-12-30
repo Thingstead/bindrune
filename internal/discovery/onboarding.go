@@ -7,7 +7,7 @@ import (
 	"path"
 	"slices"
 
-	"github.com/Thingstead/thingstead-forge/internal/workspace"
+	"github.com/Thingstead/bindrune/internal/workspace"
 )
 
 // Source identifies evidence without sharing content or a filesystem handle.

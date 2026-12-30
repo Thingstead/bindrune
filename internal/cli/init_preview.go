@@ -7,9 +7,9 @@ import (
 	"strings"
 	"unicode/utf8"
 
-	"github.com/Thingstead/thingstead-forge/internal/onboarding"
-	"github.com/Thingstead/thingstead-forge/internal/review"
-	"github.com/Thingstead/thingstead-forge/internal/workspace"
+	"github.com/Thingstead/bindrune/internal/onboarding"
+	"github.com/Thingstead/bindrune/internal/review"
+	"github.com/Thingstead/bindrune/internal/workspace"
 )
 
 // parseInitArgs validates the entire grammar before looking up a base directory.

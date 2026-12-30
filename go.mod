@@ -1,4 +1,4 @@
-module github.com/Thingstead/thingstead-forge
+module github.com/Thingstead/bindrune
 
 go 1.26.12
 

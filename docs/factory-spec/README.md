@@ -76,4 +76,4 @@ Use isolated worktrees for change separation and OS or container controls for se
 
 ## Selecting a dark theme
 
-The optional `DesignSystem.spec.defaultDarkTheme` names the dark-mode fallback. Resolve it only when no explicit selection applies. Validate that the name occurs in `spec.themes` and resolves to an available Theme record. A missing reference is a configuration error. Omitting this field preserves the existing host default. See the [Forge design](../../.tforge/design.yaml) and its [Nidavellir tokens](../../.tforge/nidavellir.yaml).
+The optional `DesignSystem.spec.defaultDarkTheme` names the dark-mode fallback. Resolve it only when no explicit selection applies. Validate that the name occurs in `spec.themes` and resolves to an available Theme record. A missing reference is a configuration error. Omitting this field preserves the existing host default. See the [Forge design](../../.bind/design.yaml) and its [Nidavellir tokens](../../.bind/nidavellir.yaml).

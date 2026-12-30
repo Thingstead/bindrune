@@ -1,8 +1,8 @@
 package discovery
 
 import (
-	"github.com/Thingstead/thingstead-forge/internal/conventions"
-	"github.com/Thingstead/thingstead-forge/internal/workspace"
+	"github.com/Thingstead/bindrune/internal/conventions"
+	"github.com/Thingstead/bindrune/internal/workspace"
 )
 
 // Query validates all caller inputs before enumerating any checkout.

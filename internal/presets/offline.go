@@ -4,7 +4,7 @@ import (
 	"errors"
 	"slices"
 
-	"github.com/Thingstead/thingstead-forge/internal/rune"
+	"github.com/Thingstead/bindrune/internal/rune"
 )
 
 // Binding is the reviewed selection supplied in memory by the caller.

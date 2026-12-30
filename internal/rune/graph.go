@@ -13,7 +13,7 @@ import (
 	"unicode"
 	"unicode/utf8"
 
-	"github.com/Thingstead/thingstead-forge/internal/conventions"
+	"github.com/Thingstead/bindrune/internal/conventions"
 )
 
 var (

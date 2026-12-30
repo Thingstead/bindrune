@@ -6,7 +6,7 @@ Use the same synthetic Git Shelf release and Homebrew tap throughout. Fixture A 
 
 ## Development environment
 
-Run the standalone fixture directly against SQLite first. For the distributed run, start the C# AppHost from `dev/aspire/` with `aspire run` once implemented. Model two instances of [the same Go package](https://aspire.dev/integrations/frameworks/go/go-host/) with AddGoApp, package path `./cmd/thingstead-forge` relative to the module root, and WithAppArgs selecting server or worker.
+Run the standalone fixture directly against SQLite first. For the distributed run, start the C# AppHost from `dev/aspire/` with `aspire run` once implemented. Model two instances of [the same Go package](https://aspire.dev/integrations/frameworks/go/go-host/) with AddGoApp, package path `./cmd/bindrune` relative to the module root, and WithAppArgs selecting server or worker.
 
 | Resource | Wiring and readiness | What to inspect |
 |---|---|---|

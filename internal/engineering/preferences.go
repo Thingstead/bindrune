@@ -5,7 +5,7 @@ import (
 	"path"
 	"slices"
 
-	"github.com/Thingstead/thingstead-forge/internal/rune"
+	"github.com/Thingstead/bindrune/internal/rune"
 )
 
 const Proposed Outcome = "proposed"

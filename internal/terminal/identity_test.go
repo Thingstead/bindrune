@@ -4,7 +4,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/Thingstead/thingstead-forge/internal/review"
+	"github.com/Thingstead/bindrune/internal/review"
 )
 
 // Both identities flatten to demo/app/web/package.json if the repository

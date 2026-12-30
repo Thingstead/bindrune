@@ -8,8 +8,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/Thingstead/thingstead-forge/internal/onboarding"
-	"github.com/Thingstead/thingstead-forge/internal/ravn/readiness"
+	"github.com/Thingstead/bindrune/internal/onboarding"
+	"github.com/Thingstead/bindrune/internal/ravn/readiness"
 )
 
 // The three observations are inspection, manager replan and deliberate finish.

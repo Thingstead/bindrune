@@ -49,6 +49,8 @@ jobs:
       - name: Vet and test
         run: |
           go version
+          go build -o "$RUNNER_TEMP/thingstead-forge" ./cmd/thingstead-forge
+          "$RUNNER_TEMP/thingstead-forge" --help
           go vet ./...
           go test -count=1 ./...
           go test -race -count=1 ./...
@@ -63,6 +65,6 @@ jobs:
           tar -xzf "$archive" -C "$dest"
           cd "$dest/thingstead-forge-offline-source"
           export GOMODCACHE="$dest/modules" GOCACHE="$dest/build"
-          go build -mod=vendor -o "$dest/forge" ./cmd/thingstead-forge
+          go build -mod=vendor -o "$dest/bindrune" ./cmd/bindrune
           go test -mod=vendor -count=1 ./...
-          "$dest/forge" mcp serve --help
+          "$dest/bindrune" mcp serve --help

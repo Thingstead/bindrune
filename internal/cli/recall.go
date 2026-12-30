@@ -9,8 +9,8 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/Thingstead/thingstead-forge/internal/knowledge"
-	"github.com/Thingstead/thingstead-forge/internal/recovery"
+	"github.com/Thingstead/bindrune/internal/knowledge"
+	"github.com/Thingstead/bindrune/internal/recovery"
 )
 
 const recallUsage = "Usage: thingstead-forge recall ID --knowledge PATH [--repo ID=PATH --repo ID=PATH --source OWNER/REPO] [--format text|json]"

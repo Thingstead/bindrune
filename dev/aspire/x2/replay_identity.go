@@ -11,7 +11,7 @@ import (
 	"strings"
 	"syscall"
 
-	a "github.com/Thingstead/thingstead-forge/internal/approval"
+	a "github.com/Thingstead/bindrune/internal/approval"
 )
 
 func (c config) identityCase() bool {

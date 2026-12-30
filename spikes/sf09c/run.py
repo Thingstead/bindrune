@@ -64,7 +64,7 @@ def run(tmp):
     cli = tmp / "forge"
     app = tmp / "git-shelf"
     app.mkdir()
-    command("go", "build", "-mod=readonly", "-trimpath", "-o", cli, "./cmd/thingstead-forge")
+    command("go", "build", "-mod=readonly", "-trimpath", "-o", cli, "./cmd/bindrune")
     baseline = discovery(cli, app)
     print(json.dumps(dict(revision=command("git", "rev-parse", "HEAD"),
                           host=platform.platform(), python=platform.python_version(),

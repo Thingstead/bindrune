@@ -6,7 +6,7 @@ import (
 	"regexp"
 	"slices"
 
-	"github.com/Thingstead/thingstead-forge/internal/workspace"
+	"github.com/Thingstead/bindrune/internal/workspace"
 )
 
 // MixedRoot preserves declarations, lock attribution, marker provenance and

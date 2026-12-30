@@ -3,8 +3,8 @@ package discovery
 import (
 	"path"
 
-	"github.com/Thingstead/thingstead-forge/internal/discovery/goreader"
-	"github.com/Thingstead/thingstead-forge/internal/workspace"
+	"github.com/Thingstead/bindrune/internal/discovery/goreader"
+	"github.com/Thingstead/bindrune/internal/workspace"
 )
 
 type GoComponent struct {
