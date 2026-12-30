@@ -500,3 +500,22 @@ func TestConcurrentCallbacks(t *testing.T) {
 		t.Fatal("duplicate callbacks must invalidate admission and allow at most one positive comparison")
 	}
 }
+
+// A valid Bindrune preview cannot grant the legacy transaction authority
+// access to a new namespace, even when the simulated approval matches it.
+func TestBindruneTargetsRefused(t *testing.T) {
+	a, d, old := setup(t)
+	r := &d.now.Current
+	if !r.valid() {
+		t.Fatal("invalid legacy fixture")
+	}
+	r.PlanDigest = "16d2bfdcc3532c653c84fdfd0a02828500b9cfa93a006b19a57312dfad3bb6d4"
+	for i := range r.Targets {
+		r.Targets[i].Path = strings.Replace(r.Targets[i].Path, ".tforge/", ".bind/", 1)
+	}
+	checkRefusal(t, a, d, a.record(*r), unsafe)
+	if d.inspected != 0 {
+		t.Fatal("inspected unauthorized targets")
+	}
+	checkRefusal(t, a, d, old, stale)
+}

@@ -400,3 +400,19 @@ func TestManifestOrder(t *testing.T) {
 		}
 	}
 }
+
+// SF-29 accepts a private transition, never an AdoptionPlan digest.
+func TestBindruneDigestCannotAuthorizeReconciliation(t *testing.T) {
+	r, _ := convergenceFixture(t)
+	addDocs(t, &r)
+	shown := r.inspect()
+	if shown.Assessment.Outcome != propose || !slices.Equal(shown.Targets, []string{".tforge/catalog.yaml", ".tforge/workspace.yaml"}) {
+		t.Fatal("expected a legacy proposal")
+	}
+	store := rehearsalStore{live: r}
+	shown.Binding.After = "16d2bfdcc3532c653c84fdfd0a02828500b9cfa93a006b19a57312dfad3bb6d4"
+	got := store.decide(shown.Binding, approveFiles)
+	if got.Exit != 6 || got.Binding != (transition{}) || store.writes != 0 || store.revisions != 0 {
+		t.Fatal("portable preview substituted for local transition")
+	}
+}

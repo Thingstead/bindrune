@@ -6,6 +6,7 @@ import (
 	"github.com/Thingstead/bindrune/internal/catalog"
 	"github.com/Thingstead/bindrune/internal/presets"
 	"github.com/Thingstead/bindrune/internal/review"
+	"github.com/Thingstead/bindrune/internal/rune"
 )
 
 // Field order and final LF are significant in the SF-20 candidate byte pins.
@@ -38,7 +39,43 @@ type workspaceSpec struct {
 	Catalog      string   `json:"catalog"`
 }
 
-func documents(p *review.Plan, d *review.Details, components []catalog.Component, bundle presets.Preview) error {
+// Document versions are independent of the adoption plan envelope.
+const documentVersion = "factory/v1alpha1"
+
+// populateFreshPlan consumes trusted planner results, never serialized plans.
+// It has no filesystem access and cannot establish destination eligibility.
+func populateFreshPlan(p *review.Plan, d *review.Details, result rune.ReviewResult, components []catalog.Component, bundle presets.Preview) error {
+	var root string
+	switch p.APIVersion {
+	case "factory/v1alpha1":
+		root = ".tforge/"
+	case "factory/v1alpha2":
+		root = ".bind/"
+	default:
+		return ErrIncompleteInventory
+	}
+	if p.Kind != "AdoptionPlan" || len(p.Changes) != 0 || len(p.Decisions) != 0 || len(d.Files) != 0 {
+		return ErrIncompleteInventory
+	}
+	p.Changes = []review.Change{}
+	p.Decisions = []review.Decision{}
+	unresolved := false
+	for _, m := range result.Managers {
+		unresolved = unresolved || m.Effective == nil
+		p.Decisions = append(p.Decisions, review.Decision{Repository: m.Repository, ComponentDigest: m.ComponentDigest, Configured: m.Configured, Effective: m.Effective, Observed: m.Observed, Reason: m.Reason})
+	}
+	if result.Exit == 5 && unresolved {
+		p.Outcome = "needs_decision"
+		return nil
+	}
+	if result.Exit != 0 || unresolved {
+		return ErrIncompleteInventory
+	}
+	p.Outcome = "planned"
+	return documents(root, p, d, components, bundle)
+}
+
+func documents(root string, p *review.Plan, d *review.Details, components []catalog.Component, bundle presets.Preview) error {
 	nodes := []node{}
 	overrides := []override{}
 	byID := map[string]catalog.Component{}
@@ -57,12 +94,12 @@ func documents(p *review.Plan, d *review.Details, components []catalog.Component
 		path, reason string
 		value        candidate
 	}{
-		{".tforge/catalog.yaml", "catalog", candidate{p.APIVersion, "Catalog", meta, map[string]any{"components": nodes, "relationships": []string{}}}},
-		{".tforge/profiles/engineering.yaml", "practices", candidate{p.APIVersion, "Profile", metadata{"engineering", meta.Version}, struct {
+		{root + "catalog.yaml", "catalog", candidate{documentVersion, "Catalog", meta, map[string]any{"components": nodes, "relationships": []string{}}}},
+		{root + "profiles/engineering.yaml", "practices", candidate{documentVersion, "Profile", metadata{"engineering", meta.Version}, struct {
 			Practices []string   `json:"practices"`
 			Overrides []override `json:"overrides"`
 		}{[]string{}, overrides}}},
-		{".tforge/workspace.yaml", "workspace", candidate{p.APIVersion, "Workspace", meta, workspaceSpec{bundle.Base.Mode, p.Repositories, "engineering", p.Workspace}}},
+		{root + "workspace.yaml", "workspace", candidate{documentVersion, "Workspace", meta, workspaceSpec{bundle.Base.Mode, p.Repositories, "engineering", p.Workspace}}},
 	} {
 		raw, err := json.MarshalIndent(f.value, "", "  ")
 		if err != nil {
