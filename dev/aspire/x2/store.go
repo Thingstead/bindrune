@@ -12,7 +12,7 @@ import (
 	"sync/atomic"
 	"syscall"
 
-	a "github.com/Thingstead/thingstead-forge/internal/approval"
+	a "github.com/Thingstead/bindrune/internal/approval"
 	"github.com/lib/pq"
 	_ "modernc.org/sqlite"
 )

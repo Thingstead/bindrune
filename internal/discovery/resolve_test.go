@@ -13,7 +13,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/Thingstead/thingstead-forge/internal/conventions"
+	"github.com/Thingstead/bindrune/internal/conventions"
 )
 
 func sample(t *testing.T, name string) []byte {

@@ -11,7 +11,7 @@ import (
 	"sync/atomic"
 	"testing"
 
-	"github.com/Thingstead/thingstead-forge/internal/onboarding"
+	"github.com/Thingstead/bindrune/internal/onboarding"
 )
 
 // Existing planner fixtures also exercise unreviewed and built-in resources.

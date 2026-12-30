@@ -17,8 +17,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/Thingstead/thingstead-forge/internal/explain"
-	"github.com/Thingstead/thingstead-forge/internal/recovery"
+	"github.com/Thingstead/bindrune/internal/explain"
+	"github.com/Thingstead/bindrune/internal/recovery"
 )
 
 const sf07 = "../../docs/bootstrap/sf-07/"
@@ -41,7 +41,7 @@ func TestRecall(t *testing.T) {
 	bin := t.TempDir() + "/forge"
 	ctx, cancel := context.WithTimeout(t.Context(), 2*time.Minute)
 	defer cancel()
-	build := exec.CommandContext(ctx, "go", "build", "-o", bin, "../../cmd/thingstead-forge")
+	build := exec.CommandContext(ctx, "go", "build", "-o", bin, "../../cmd/bindrune")
 	build.Env = append(os.Environ(), "GOTOOLCHAIN=local", "GOWORK=off", "GOPROXY=off", "GONOPROXY=none")
 	if b, err := build.CombinedOutput(); err != nil {
 		t.Fatalf("build: %v %s", err, b)

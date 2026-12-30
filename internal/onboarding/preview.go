@@ -7,13 +7,13 @@ import (
 	"regexp"
 	"slices"
 
-	"github.com/Thingstead/thingstead-forge/internal/discovery"
-	"github.com/Thingstead/thingstead-forge/internal/engineering"
-	"github.com/Thingstead/thingstead-forge/internal/presets"
-	"github.com/Thingstead/thingstead-forge/internal/ravn/readiness"
-	"github.com/Thingstead/thingstead-forge/internal/review"
-	"github.com/Thingstead/thingstead-forge/internal/rune"
-	"github.com/Thingstead/thingstead-forge/internal/workspace"
+	"github.com/Thingstead/bindrune/internal/discovery"
+	"github.com/Thingstead/bindrune/internal/engineering"
+	"github.com/Thingstead/bindrune/internal/presets"
+	"github.com/Thingstead/bindrune/internal/ravn/readiness"
+	"github.com/Thingstead/bindrune/internal/review"
+	"github.com/Thingstead/bindrune/internal/rune"
+	"github.com/Thingstead/bindrune/internal/workspace"
 )
 
 // Resources are supplied by trusted composition, never decoded from a checkout.

@@ -13,8 +13,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/Thingstead/thingstead-forge/internal/onboarding"
-	"github.com/Thingstead/thingstead-forge/internal/review"
+	"github.com/Thingstead/bindrune/internal/onboarding"
+	"github.com/Thingstead/bindrune/internal/review"
 )
 
 func publicPreview(t *testing.T, want int, args ...string) string {

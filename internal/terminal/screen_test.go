@@ -8,7 +8,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/Thingstead/thingstead-forge/internal/review"
+	"github.com/Thingstead/bindrune/internal/review"
 )
 
 func fixture(t *testing.T, name string, v any) {

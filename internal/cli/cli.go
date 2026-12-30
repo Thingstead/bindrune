@@ -12,8 +12,8 @@ import (
 	"path/filepath"
 	"strings"
 
-	"github.com/Thingstead/thingstead-forge/internal/explain"
-	"github.com/Thingstead/thingstead-forge/internal/transport/mcp"
+	"github.com/Thingstead/bindrune/internal/explain"
+	"github.com/Thingstead/bindrune/internal/transport/mcp"
 )
 
 const usage = "Usage: thingstead-forge explain SUBJECT --repo ID=PATH --repo ID=PATH --source OWNER/REPO [--format text|json]"

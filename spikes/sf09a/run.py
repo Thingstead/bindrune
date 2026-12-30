@@ -235,7 +235,7 @@ def run(tmp):
                   target=target, go=command("go", "version"), compiler=command("go", "env", "CC"))
     cli_build = tmp / ("thingstead-forge" + EXT)
     peer_build = tmp / ("inert" + EXT)
-    command("go", "build", "-mod=readonly", "-trimpath", "-o", cli_build, "./cmd/thingstead-forge")
+    command("go", "build", "-mod=readonly", "-trimpath", "-o", cli_build, "./cmd/bindrune")
     command("go", "build", "-trimpath", "-o", peer_build, ".", cwd=HERE / "peer")
     cli, report["cli"] = archive(cli_build, tmp / "Forge Test CLI")
     peer, report["peer"] = archive(peer_build, tmp / "peer")
@@ -248,7 +248,7 @@ def run(tmp):
         src.extractall(tmp, filter="data")
     offline = tmp / ("offline" + EXT)
     cold = dict(ENV, GOCACHE=str(tmp / "cold-build"), GOMODCACHE=str(tmp / "cold-modules"))
-    command("go", "build", "-mod=vendor", "-trimpath", "-o", offline, "./cmd/thingstead-forge",
+    command("go", "build", "-mod=vendor", "-trimpath", "-o", offline, "./cmd/bindrune",
             env=cold, cwd=tmp / "thingstead-forge-offline-source")
     report["offlineSHA256"] = digest(offline)
     report["status"] = "local observations only, native qualification pending"

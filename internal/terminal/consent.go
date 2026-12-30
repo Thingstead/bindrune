@@ -4,7 +4,7 @@ import (
 	"fmt"
 	"strings"
 
-	"github.com/Thingstead/thingstead-forge/internal/review"
+	"github.com/Thingstead/bindrune/internal/review"
 )
 
 // Guided adds the final review step only for a host that can present

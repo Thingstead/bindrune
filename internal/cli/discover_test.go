@@ -13,7 +13,7 @@ import (
 	"syscall"
 	"testing"
 
-	"github.com/Thingstead/thingstead-forge/internal/discovery"
+	"github.com/Thingstead/bindrune/internal/discovery"
 )
 
 const reviewed = "../../docs/bootstrap/sf-05/reviewed.json"

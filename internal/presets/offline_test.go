@@ -5,8 +5,8 @@ import (
 	"slices"
 	"testing"
 
-	"github.com/Thingstead/thingstead-forge/internal/presets"
-	"github.com/Thingstead/thingstead-forge/internal/rune"
+	"github.com/Thingstead/bindrune/internal/presets"
+	"github.com/Thingstead/bindrune/internal/rune"
 )
 
 func TestOffline(t *testing.T) {

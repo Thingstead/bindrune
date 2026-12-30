@@ -1,6 +1,6 @@
 # Forge terminal design system
 
-[Review session](README.md) · [Identity](../../IDENTITY.md) · [Nidavellir](../../../.tforge/nidavellir.yaml)
+[Review session](README.md) · [Identity](../../IDENTITY.md) · [Nidavellir](../../../.bind/nidavellir.yaml)
 
 ## Ten design principles
 

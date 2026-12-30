@@ -1,10 +1,10 @@
-# Proposed engineering conventions for Thingstead/thingstead-forge
+# Proposed engineering conventions for Thingstead/bindrune
 
 These defaults apply to developing Thingstead Forge. Imported repositories keep their own engineering profiles.
 
 ## Source and review
 
-- Start with one Go module. Keep command wiring in `cmd/thingstead-forge`. CLI and MCP call the same application query. Add internal packages as behavior appears. Keep filesystem and persistence behind small interfaces where tests or an alternate implementation need them.
+- Start with one Go module. Keep command wiring in `cmd/bindrune`. CLI and MCP call the same application query. Add internal packages as behavior appears. Keep filesystem and persistence behind small interfaces where tests or an alternate implementation need them.
 - Use short-lived branches from main, one reviewable outcome per PR and squash merges. Use Conventional Commit titles such as `feat(fjord): explain a Homebrew consumer`. Link requirement IDs, test evidence, remaining unknowns and reversal instructions. Keep commit-by-commit work flexible.
 - Keep one concise AGENTS.md with links to the method, local commands, trust boundaries and handoff. Humans and agents follow the same rules. Record durable architectural choices in the [decision register](../decisions/README.md).
 - Keep reviewed fixtures synthetic and public. Treat scanned files as untrusted data. Bound traversal and input size, reject path escapes and avoid following external symlinks. Never evaluate a formula, source a shell file or invoke repository tooling during discovery.
@@ -18,7 +18,7 @@ Start with direct commands from a trusted checkout. Offer mise aliases for conve
 | mise run fmt | go fmt ./... |
 | mise run check | go vet ./... followed by go test ./... |
 | mise run race | go test -race ./... on a supported runner |
-| mise run build | go build ./cmd/thingstead-forge |
+| mise run build | go build ./cmd/bindrune |
 | mise run dev:distributed | aspire run from the optional AppHost directory once it exists |
 
 PR checks should verify formatting without silently rewriting the candidate, run vet and unit tests, validate contracts and run the offline integration fixture. Use table tests for parsers, golden files for the public JSON contract and a CLI/MCP parity test. Run race checks on supported CI hosts and native smoke tests on each advertised release platform. Compare macOS ARM64, Linux x64 and Windows x64 in [Spike 1](../SPIKES.md).
@@ -35,7 +35,7 @@ References include the [Go race detector](https://go.dev/doc/articles/race_detec
 
 See the [preview specification](sf-08/README.md) and [tooling assessment](sf-08/tooling.md) for proposed release packaging and independent verification.
 
-[SF-08](https://github.com/Thingstead/thingstead-forge/issues/8) applies [D19](../decisions/D19-hybrid-dependencies.md). From a trusted checkout of the exact candidate, follow [dependency preparation](../../CONTRIBUTING.md#run-the-offline-go-slice). Generate a separate archive from HEAD with the following commands.
+[SF-08](https://github.com/Thingstead/bindrune/issues/8) applies [D19](../decisions/D19-hybrid-dependencies.md). From a trusted checkout of the exact candidate, follow [dependency preparation](../../CONTRIBUTING.md#run-the-offline-go-slice). Generate a separate archive from HEAD with the following commands.
 
 ```sh
 archive=$(sh tools/offline-source.sh)
@@ -51,9 +51,9 @@ set -eu
 tmp=$(mktemp -d)
 export GOTOOLCHAIN=local GOWORK=off GOPROXY=off GONOPROXY=none
 export GOCACHE="$tmp/build" GOMODCACHE="$tmp/modules"
-go build -mod=vendor -o "$tmp/thingstead-forge" ./cmd/thingstead-forge
+go build -mod=vendor -o "$tmp/bindrune" ./cmd/bindrune
 go test -mod=vendor -count=1 ./...
-"$tmp/thingstead-forge" mcp serve --help
+"$tmp/bindrune" mcp serve --help
 ```
 
 Run the contributor examples, retain evidence, and repeat on the published download. A changed checksum, missing notice or required download blocks acceptance. CI only creates disposable test archives.

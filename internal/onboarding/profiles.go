@@ -2,8 +2,8 @@
 package onboarding
 
 import (
-	"github.com/Thingstead/thingstead-forge/internal/rune"
-	"github.com/Thingstead/thingstead-forge/internal/workspace"
+	"github.com/Thingstead/bindrune/internal/rune"
+	"github.com/Thingstead/bindrune/internal/workspace"
 )
 
 // ProfileSource names a reviewed local file and the expected SHA-256 of its bytes.

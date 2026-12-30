@@ -34,8 +34,8 @@ def check_dark_theme(design, theme):
         raise ValueError("Unknown default dark theme")
 
 
-design = yaml.safe_load((ROOT / ".tforge/design.yaml").read_text())
-theme = yaml.safe_load((ROOT / ".tforge/nidavellir.yaml").read_text())
+design = yaml.safe_load((ROOT / ".bind/design.yaml").read_text())
+theme = yaml.safe_load((ROOT / ".bind/nidavellir.yaml").read_text())
 check_dark_theme(design, theme)
 invalid_design = copy.deepcopy(design)
 invalid_design["spec"]["defaultDarkTheme"] = "missing"
@@ -46,12 +46,13 @@ except ValueError:
 else:
     raise AssertionError("Missing theme accepted")
 
-assert SEED == ROOT / ".tforge/project.yaml"
+assert SEED == ROOT / ".bind/project.yaml"
 seed = yaml.safe_load(SEED.read_text())
 with BACKLOG.open(newline="") as stream:
     rows = list(csv.DictReader(stream))
 result = preview()
 assert result == plan(seed, rows)
+assert list(result["inventory"]) == ["bindrune"] and result["project"]["link"] == "bindrune"
 assert len(result["issues"]) == 16
 assert sum(bool(i["milestone"]) for i in result["issues"].values()) == 15
 assert sum(bool(i["parent"]) for i in result["issues"].values()) == 4

@@ -14,8 +14,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/Thingstead/thingstead-forge/internal/explain"
-	"github.com/Thingstead/thingstead-forge/internal/knowledge"
+	"github.com/Thingstead/bindrune/internal/explain"
+	"github.com/Thingstead/bindrune/internal/knowledge"
 )
 
 const id = "D-001"

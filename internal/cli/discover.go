@@ -8,9 +8,9 @@ import (
 	"io"
 	"strings"
 
-	"github.com/Thingstead/thingstead-forge/internal/conventions"
-	"github.com/Thingstead/thingstead-forge/internal/discovery"
-	"github.com/Thingstead/thingstead-forge/internal/workspace"
+	"github.com/Thingstead/bindrune/internal/conventions"
+	"github.com/Thingstead/bindrune/internal/discovery"
+	"github.com/Thingstead/bindrune/internal/workspace"
 )
 
 const discoverUsage = "Usage: thingstead-forge discover --repo ID=PATH [--repo ID=PATH ...] [--profile FILE] [--format text|json]"

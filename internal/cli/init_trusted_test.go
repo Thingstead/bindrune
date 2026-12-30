@@ -12,9 +12,9 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/Thingstead/thingstead-forge/internal/onboarding"
-	"github.com/Thingstead/thingstead-forge/internal/ravn/readiness"
-	"github.com/Thingstead/thingstead-forge/internal/review"
+	"github.com/Thingstead/bindrune/internal/onboarding"
+	"github.com/Thingstead/bindrune/internal/ravn/readiness"
+	"github.com/Thingstead/bindrune/internal/review"
 )
 
 func trustedResources(layout string) onboarding.Resources {

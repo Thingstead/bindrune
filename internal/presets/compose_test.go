@@ -9,7 +9,7 @@ import (
 	"slices"
 	"testing"
 
-	"github.com/Thingstead/thingstead-forge/internal/presets"
+	"github.com/Thingstead/bindrune/internal/presets"
 )
 
 func TestComposition(t *testing.T) {

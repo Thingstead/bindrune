@@ -46,7 +46,7 @@ Keep the private directory outside the checkout and retain it locally.
 python3 -m unittest tools.sf30.test_observer
 scratch=$(mktemp -d)
 GOOS=linux GOARCH=arm64 CGO_ENABLED=0 GOTOOLCHAIN=local GOWORK=off GOPROXY=off \
-  go build -trimpath -buildvcs=false -o "$scratch/forge" ./cmd/thingstead-forge
+  go build -trimpath -buildvcs=false -o "$scratch/forge" ./cmd/bindrune
 python3 -m tools.sf30.rehearse "$scratch/forge" "$scratch/private"
 ```
 
@@ -92,7 +92,7 @@ executable separately from discovery. Use a fresh private store each time.
 python3 -m unittest tools.sf30.test_observer tools.sf30.test_preview
 scratch=$(mktemp -d)
 GOOS=linux GOARCH=arm64 CGO_ENABLED=0 GOTOOLCHAIN=local GOWORK=off GOPROXY=off \
-  go build -trimpath -buildvcs=false -o "$scratch/forge" ./cmd/thingstead-forge
+  go build -trimpath -buildvcs=false -o "$scratch/forge" ./cmd/bindrune
 python3 -m tools.sf30.streams "$scratch/forge" "$scratch/private"
 ```
 
@@ -131,7 +131,7 @@ python3 -m unittest tools.sf30.test_decline tools.sf30.test_preview tools.sf30.t
 scratch=$(mktemp -d)
 (
   export GOOS=linux GOARCH=arm64 CGO_ENABLED=0 GOTOOLCHAIN=local GOWORK=off GOPROXY=off
-  go build -trimpath -buildvcs=false -o "$scratch/forge" ./cmd/thingstead-forge
+  go build -trimpath -buildvcs=false -o "$scratch/forge" ./cmd/bindrune
   go build -trimpath -buildvcs=false -o "$scratch/terminal" ./tools/sf30/terminal
 )
 python3 -m tools.sf30.decline "$scratch/forge" "$scratch/terminal" "$scratch/first" > "$scratch/first.json"

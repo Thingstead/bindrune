@@ -5,7 +5,7 @@ import (
 	"slices"
 	"testing"
 
-	"github.com/Thingstead/thingstead-forge/internal/rune"
+	"github.com/Thingstead/bindrune/internal/rune"
 )
 
 var webSelector = Selector{app, "web"}

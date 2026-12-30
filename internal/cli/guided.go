@@ -8,8 +8,8 @@ import (
 	"strings"
 	"sync/atomic"
 
-	"github.com/Thingstead/thingstead-forge/internal/review"
-	"github.com/Thingstead/thingstead-forge/internal/terminal"
+	"github.com/Thingstead/bindrune/internal/review"
+	"github.com/Thingstead/bindrune/internal/terminal"
 )
 
 // Review input shared by rehearsal and the public preview.

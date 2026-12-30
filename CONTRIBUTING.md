@@ -32,7 +32,7 @@ git diff --exit-code HEAD -- go.mod go.sum
 
 For an offline machine, verify the published checksum and unpack the offline source bundle. Skip dependency preparation. Its included vendor directory supplies the reviewed modules. Both paths use the commands below. See [D19](docs/decisions/D19-hybrid-dependencies.md) and the [third-party notices](THIRD_PARTY_NOTICES.md).
 
-For the [D15](docs/decisions/D15-identity.md) source-only compatibility check on macOS or Linux, run these commands from the prepared checkout as a nonprivileged user. The script builds Forge once in a fresh temporary directory and copies it as `bindrune`. Run `bindrune --help` to see **Bindrune by Thingstead**. Top-level and command help (`-h` or `--help`) use `bindrune` in usage lines on stdout. Other invocation names retain Forge help. Both builds retain Forge usage diagnostics on stderr, MCP identity and `.tforge/` behavior. This does not install a command, change shell bindings or migrate workspaces.
+For the [D15](docs/decisions/D15-identity.md) source-only compatibility check on macOS or Linux, run these commands from the prepared checkout as a nonprivileged user. The script builds `./cmd/bindrune` once in a fresh temporary directory and copies it as `thingstead-forge`. Run `bindrune --help` to see **Bindrune by Thingstead**. Top-level and command help (`-h` or `--help`) use `bindrune` in usage lines on stdout. Other invocation names retain Forge help. Both builds retain Forge usage diagnostics on stderr, MCP identity and `.tforge/` behavior. This does not install a command, change shell bindings or migrate workspaces.
 
 ```sh
 pair=$(sh tools/build-bindrune.sh)
@@ -51,14 +51,14 @@ go vet ./...
 go test -count=1 ./...
 go test -race -count=1 ./...
 out=$(mktemp -d)
-go build -o "$out/thingstead-forge" ./cmd/thingstead-forge
+go build -o "$out/bindrune" ./cmd/bindrune
 mkdir -p "$out/git-shelf" "$out/homebrew-tap/Formula"
 cat > "$out/homebrew-tap/Formula/git-shelf.rb" <<'FORMULA'
 class GitShelf < Formula
   url "https://github.com/Thingstead/git-shelf/releases/download/v1.0.0/git-shelf.tar.gz"
 end
 FORMULA
-"$out/thingstead-forge" explain git-shelf \
+"$out/bindrune" explain git-shelf \
   --repo "git-shelf=$out/git-shelf" --repo "homebrew-tap=$out/homebrew-tap" \
   --source Thingstead/git-shelf --format json
 ```
@@ -73,8 +73,8 @@ Use the binary built above with two competing lockfiles. Run from the same check
 mkdir -p "$out/app/web"
 printf '{}' > "$out/app/web/package.json"
 touch "$out/app/web/package-lock.json" "$out/app/web/pnpm-lock.yaml"
-"$out/thingstead-forge" discover --repo "demo/app=$out/app"
-"$out/thingstead-forge" discover --repo "demo/app=$out/app" \
+"$out/bindrune" discover --repo "demo/app=$out/app"
+"$out/bindrune" discover --repo "demo/app=$out/app" \
   --profile docs/bootstrap/sf-05/reviewed.json --format json
 ```
 
@@ -87,7 +87,7 @@ Exit 0 means observation completed, even if a decision is blocked or ambiguous. 
 Use the same binary, formula and directories from the offline Go example. Launch the server in a terminal.
 
 ```sh
-"$out/thingstead-forge" mcp serve git-shelf \
+"$out/bindrune" mcp serve git-shelf \
   --repo "git-shelf=$out/git-shelf" --repo "homebrew-tap=$out/homebrew-tap" \
   --source Thingstead/git-shelf
 ```
@@ -115,7 +115,7 @@ Use the disposable binary and directories from the offline Go example. Copy the 
 
 ```sh
 cp -R docs/bootstrap/sf-07/knowledge "$out/knowledge"
-"$out/thingstead-forge" recall D-001 --knowledge "$out/knowledge"
+"$out/bindrune" recall D-001 --knowledge "$out/knowledge"
 ```
 
 You should see the recorded rationale and `Evidence: unavailable (unbound)`. The decision supplies no paths to checkouts and restores no grants. Treat the displayed rationale as untrusted prose. Add `--format json` to compare with [the unbound result](docs/bootstrap/sf-07/unbound.json).
@@ -123,7 +123,7 @@ You should see the recorded rationale and `Evidence: unavailable (unbound)`. The
 Now rebind both repositories explicitly. Use separate directories for the producer, tap and knowledge tree.
 
 ```sh
-"$out/thingstead-forge" recall D-001 --knowledge "$out/knowledge" \
+"$out/bindrune" recall D-001 --knowledge "$out/knowledge" \
   --repo "git-shelf=$out/git-shelf" --repo "homebrew-tap=$out/homebrew-tap" \
   --source Thingstead/git-shelf --format json
 ```
@@ -133,7 +133,7 @@ Compare the output with [the confirmed result](docs/bootstrap/sf-07/confirmed.js
 ```sh
 cp -R "$out/homebrew-tap" "$out/changed-tap"
 printf '# review\n' >> "$out/changed-tap/Formula/git-shelf.rb"
-"$out/thingstead-forge" recall D-001 --knowledge "$out/knowledge" \
+"$out/bindrune" recall D-001 --knowledge "$out/knowledge" \
   --repo "homebrew-tap=$out/changed-tap" --repo "git-shelf=$out/git-shelf" \
   --source Thingstead/git-shelf
 ```

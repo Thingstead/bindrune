@@ -15,7 +15,7 @@ from spikes.sf09d.admission import dispatch, guarantees, pin
 
 def builtin(tmp):
     cli = tmp / ("forge" + EXT)
-    command("go", "build", "-trimpath", "-mod=readonly", "-o", cli, "./cmd/thingstead-forge")
+    command("go", "build", "-trimpath", "-mod=readonly", "-o", cli, "./cmd/bindrune")
     app, tap = tmp / "git-shelf", tmp / "homebrew-tap"
     app.mkdir()
     (tap / "Formula").mkdir(parents=True)

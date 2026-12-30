@@ -131,7 +131,7 @@ def run(tmp):
     cli = tmp / ("forge" + packaging.EXT)
     build = tmp / ("gopeer" + packaging.EXT)
     bridge = tmp / ("replay.test" + packaging.EXT)
-    cmd("go", "build", "-trimpath", "-mod=readonly", "-o", cli, "./cmd/thingstead-forge")
+    cmd("go", "build", "-trimpath", "-mod=readonly", "-o", cli, "./cmd/bindrune")
     cmd("go", "build", "-trimpath", "-o", build, ".", cwd=GO)
     cmd("go", "test", "-c", "-o", bridge, ".", cwd=GO)
     extracted, metrics = packaging.archive(build, tmp / "Go peer")

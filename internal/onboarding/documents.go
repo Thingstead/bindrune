@@ -3,9 +3,9 @@ package onboarding
 import (
 	"encoding/json"
 
-	"github.com/Thingstead/thingstead-forge/internal/catalog"
-	"github.com/Thingstead/thingstead-forge/internal/presets"
-	"github.com/Thingstead/thingstead-forge/internal/review"
+	"github.com/Thingstead/bindrune/internal/catalog"
+	"github.com/Thingstead/bindrune/internal/presets"
+	"github.com/Thingstead/bindrune/internal/review"
 )
 
 // Field order and final LF are significant in the SF-20 candidate byte pins.

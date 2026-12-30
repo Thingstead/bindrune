@@ -9,7 +9,7 @@ import (
 	"reflect"
 	"slices"
 
-	"github.com/Thingstead/thingstead-forge/internal/rune"
+	"github.com/Thingstead/bindrune/internal/rune"
 )
 
 // Preview keeps both sets of explanations. Changes is the entire Profile

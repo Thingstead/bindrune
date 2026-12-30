@@ -11,7 +11,7 @@ import yaml
 
 ROOT = Path(__file__).resolve().parents[1]
 BLUEPRINT = ROOT / "blueprints/open-source-product"
-SEED = ROOT / ".tforge/project.yaml"
+SEED = ROOT / ".bind/project.yaml"
 BACKLOG = ROOT / "docs/bootstrap/BACKLOG.csv"
 
 

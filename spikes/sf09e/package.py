@@ -87,7 +87,7 @@ def build(revision, folder):
     check(command("git", "rev-parse", "HEAD", cwd=source) == revision and
           not command("git", "status", "--porcelain", cwd=source), "build checkout")
     command("go", "build", "-trimpath", "-mod=readonly", "-o", binary,
-            "./cmd/thingstead-forge", cwd=source)
+            "./cmd/bindrune", cwd=source)
     verify_stamp(command("go", "version", "-m", binary), revision)
     create(binary, archive)
     return archive, digest(archive), digest(binary)

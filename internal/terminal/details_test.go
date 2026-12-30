@@ -9,10 +9,10 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/Thingstead/thingstead-forge/internal/catalog"
-	"github.com/Thingstead/thingstead-forge/internal/onboarding"
-	"github.com/Thingstead/thingstead-forge/internal/review"
-	"github.com/Thingstead/thingstead-forge/internal/rune"
+	"github.com/Thingstead/bindrune/internal/catalog"
+	"github.com/Thingstead/bindrune/internal/onboarding"
+	"github.com/Thingstead/bindrune/internal/review"
+	"github.com/Thingstead/bindrune/internal/rune"
 )
 
 func hash(text string) string { return fmt.Sprintf("%x", sha256.Sum256([]byte(text))) }

@@ -1,6 +1,6 @@
 package engineering
 
-import "github.com/Thingstead/thingstead-forge/internal/rune"
+import "github.com/Thingstead/bindrune/internal/rune"
 
 // Policy supplies the trusted mapper's current pins and applicable rules.
 // Require an entry even for unrestricted components so omissions fail closed.

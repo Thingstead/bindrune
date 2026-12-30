@@ -8,8 +8,8 @@ import (
 	"slices"
 	"testing"
 
-	"github.com/Thingstead/thingstead-forge/internal/ravn/readiness"
-	"github.com/Thingstead/thingstead-forge/internal/rune"
+	"github.com/Thingstead/bindrune/internal/ravn/readiness"
+	"github.com/Thingstead/bindrune/internal/rune"
 )
 
 func TestSF22D(t *testing.T) {

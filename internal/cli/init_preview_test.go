@@ -10,10 +10,10 @@ import (
 	"reflect"
 	"testing"
 
-	"github.com/Thingstead/thingstead-forge/internal/discovery"
-	"github.com/Thingstead/thingstead-forge/internal/onboarding"
-	"github.com/Thingstead/thingstead-forge/internal/review"
-	"github.com/Thingstead/thingstead-forge/internal/workspace"
+	"github.com/Thingstead/bindrune/internal/discovery"
+	"github.com/Thingstead/bindrune/internal/onboarding"
+	"github.com/Thingstead/bindrune/internal/review"
+	"github.com/Thingstead/bindrune/internal/workspace"
 )
 
 func parseInitPreview(cwd string, args []string) (reviewInput, int) {

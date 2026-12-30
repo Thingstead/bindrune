@@ -5,7 +5,7 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/Thingstead/thingstead-forge/internal/conventions"
+	"github.com/Thingstead/bindrune/internal/conventions"
 )
 
 type Result struct {

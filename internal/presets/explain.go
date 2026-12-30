@@ -5,7 +5,7 @@ import (
 	"regexp"
 	"slices"
 
-	"github.com/Thingstead/thingstead-forge/internal/rune"
+	"github.com/Thingstead/bindrune/internal/rune"
 )
 
 // ReviewInput contains trusted projections, never access credentials.

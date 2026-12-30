@@ -11,7 +11,7 @@ import (
 	"sync"
 	"time"
 
-	a "github.com/Thingstead/thingstead-forge/internal/approval"
+	a "github.com/Thingstead/bindrune/internal/approval"
 	"github.com/lib/pq"
 	"modernc.org/sqlite"
 )

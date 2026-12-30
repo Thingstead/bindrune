@@ -10,7 +10,7 @@ import (
 	"os"
 	"strings"
 
-	a "github.com/Thingstead/thingstead-forge/internal/approval"
+	a "github.com/Thingstead/bindrune/internal/approval"
 )
 
 const fixtureDigest = "e6352f9fefbb248703cdc98c225741d7306fad73a8dc65fdb317b535a735044a"

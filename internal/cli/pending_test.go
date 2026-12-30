@@ -7,7 +7,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/Thingstead/thingstead-forge/internal/review"
+	"github.com/Thingstead/bindrune/internal/review"
 )
 
 func TestGuidedPendingCancellation(t *testing.T) {

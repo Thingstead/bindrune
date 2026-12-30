@@ -4,10 +4,10 @@ import (
 	"errors"
 	"slices"
 
-	"github.com/Thingstead/thingstead-forge/internal/catalog"
-	"github.com/Thingstead/thingstead-forge/internal/discovery"
-	"github.com/Thingstead/thingstead-forge/internal/engineering"
-	"github.com/Thingstead/thingstead-forge/internal/workspace"
+	"github.com/Thingstead/bindrune/internal/catalog"
+	"github.com/Thingstead/bindrune/internal/discovery"
+	"github.com/Thingstead/bindrune/internal/engineering"
+	"github.com/Thingstead/bindrune/internal/workspace"
 )
 
 var ErrIncompleteInventory = errors.New("incomplete inventory")

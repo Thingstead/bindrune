@@ -10,7 +10,7 @@ Show why a Git Shelf release change could affect a tap using two explicit synthe
 
 The design baseline is `b29b8a837ef0a839d0c6bf1ef499f2e02fc07bf0`. Select the reviewed revision containing the specification as the construction base. Record its full SHA and the SHA-256 digests of the specification, schema, cases and golden result. Check the live issue for scope changes. Reconcile any discrepancy before starting.
 
-Give the implementer an isolated branch and a disposable directory for synthetic inputs. Grant changes to the Go module, `cmd/thingstead-forge`, the four internal package areas in D16, Go tests, test helpers, contributor instructions and toolchain pins in mise. Preserve existing bootstrap checks. Keep the acceptance inputs read-only. Use a reviewed local toolchain with network and automatic toolchain downloads disabled during tests.
+Give the implementer an isolated branch and a disposable directory for synthetic inputs. Grant changes to the Go module, `cmd/bindrune`, the four internal package areas in D16, Go tests, test helpers, contributor instructions and toolchain pins in mise. Preserve existing bootstrap checks. Keep the acceptance inputs read-only. Use a reviewed local toolchain with network and automatic toolchain downloads disabled during tests.
 
 ## Execute · 07–08 · Implementer
 
@@ -31,7 +31,7 @@ test -z "$(gofmt -l cmd internal)"
 go vet ./...
 go test -count=1 ./...
 go test -race -count=1 ./...
-go build -o "$out/thingstead-forge" ./cmd/thingstead-forge
+go build -o "$out/thingstead-forge" ./cmd/bindrune
 uv run --frozen python tools/check.py
 ```
 
