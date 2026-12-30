@@ -1,12 +1,12 @@
 # Landing page and documentation
 
-## Copy for forge.thingstead.io
+## Bindrune rename preview
 
-**Thingstead Forge · In development**
+**Bindrune by Thingstead · In development**
 
 # Know what a change touches before you hand it to an agent.
 
-A release archive gets a new name. Somewhere else, a Homebrew formula still expects the old one. Thingstead Forge starts with a simple question. Which repositories depend on this change, and what evidence connects them?
+A release archive gets a new name. Somewhere else, a Homebrew formula still expects the old one. Bindrune starts with a simple question. Which repositories depend on this change, and what evidence connects them?
 
 Our first milestone follows that link across two local checkouts. The goal is to let you inspect the source, save the reasoning and spot stale evidence on another machine. From there, the STEAD Method guides work from collaborative design through verification and delivery, with approval points you choose.
 
@@ -29,7 +29,7 @@ SF-13 pairs a simulated terminal with two spatial buildings. Show the role of ea
 
 ### Local verification
 
-Open `website/index.html` directly in a browser. The four files in `website/` need no build, dependencies or server. Keep `website/forge.svg` identical to the [gold master](brand/forge-gold.svg).
+Open `website/index.html` directly in a browser. The static demo needs no build, dependencies or server. Use the [Bindrune signature](../website/bindrune.svg) and [app icon](../website/bindrune-app.svg).
 
 1. Tab to the terminal. Run both command forms above and confirm the same Git Shelf → Homebrew tap relationship.
 2. Choose **Verify** before a rename. The reference matches and installation remains unknown.
@@ -45,4 +45,4 @@ SF-14 verifies a single catalog entry leading to `forge.thingstead.io`, with acc
 
 ## Dark appearance
 
-Preview the hybrid demo in [Nidavellir](IDENTITY.md). Keep the short Forge headline next to the Thingstead navigation. Use the [N3 hammer](IDENTITY.md#forge-mark) in the preview. Check its legibility at 16, 24 and 32 pixels before choosing the favicon. Keep alternate studies separate from the public package.
+Keep the Thingstead publisher link separate from the Bindrune heading. Use Forest (#141813) and Warm Beige (#F5EAD4). Check the [mark](IDENTITY.md#bindrune-mark) at 16, 24 and 32 pixels and keep terminal status labels readable without color.

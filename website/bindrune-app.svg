@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" role="img" aria-label="Bindrune">
+  <rect width="96" height="96" fill="#141813"/><g transform="translate(10.56 10.56) scale(.78)" fill="#F5EAD4">
+    <path d="M31 85 56 9h13L44 85z"/>
+    <path d="M74 9 92 27 62 45 66 33 76 27 70 21Z"/>
+    <path d="M61 49 79 67 49 85 53 73 63 67 57 61Z"/>
+    <path d="M51 9 21 27 39 45 43 33 37 27 47 21Z"/>
+    <path d="M38 49 8 67 14 73 34 61Z"/>
+  </g>
+</svg>

@@ -1,11 +1,11 @@
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/brand/forge-gold.svg">
-  <img src="docs/brand/forge-ink.svg" width="72" height="72" alt="">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/brand/bindrune-beige.svg">
+  <img src="docs/brand/bindrune-forest.svg" width="72" height="72" alt="">
 </picture>
 
-# Thingstead Forge
+# Bindrune by Thingstead
 
-**Thingstead Forge** is an open-source, self-hostable software factory in early development. It brings a workspace of repositories, engineering conventions and coding agents into one reviewable delivery process. You decide where a human needs to step in.
+**Bindrune** is an open-source, self-hostable software factory in early development. It brings a workspace of repositories, engineering conventions and coding agents into one reviewable delivery process. You decide where a human needs to step in.
 
 Start with a question a maintainer might ask before renaming a release archive.
 
@@ -13,7 +13,7 @@ Start with a question a maintainer might ask before renaming a release archive.
 
 Our [first milestone](docs/bootstrap/M1.md) will trace a Git Shelf archive to its Homebrew formula, show the evidence, and flag it when the source changes. A formula reference can explain the dependency. A successful install needs separate evidence.
 
-The planned home is `forge.thingstead.io`. The CLI will use `thingstead-forge`, with `tforge` as an opt-in shorthand. The workspace configuration lives in [`.tforge/`](.tforge/project.yaml). See the [identity guide](docs/IDENTITY.md).
+The rename from Thingstead Forge is in progress. The repository remains `Thingstead/thingstead-forge`. Keep using `thingstead-forge`, with `tforge` as an opt-in shorthand. The workspace configuration lives in [`.tforge/`](.tforge/project.yaml). See the [identity guide](docs/IDENTITY.md).
 
 ## Try the project preview today
 

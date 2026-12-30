@@ -1,14 +1,14 @@
 :root {
   color-scheme: dark;
-  --gold: #edc986;
-  --muted: #b9b2a7;
-  --line: #494540;
-  --text: #f2eadb;
-  --mono: ui-monospace, Menlo, monospace;
-  background: #151616;
+  --accent: #F5EAD4;
+  --muted: #bfc6b8;
+  --line: #41483d;
+  --text: #F5EAD4;
+  --mono: "IBM Plex Mono", ui-monospace, Menlo, monospace;
+  background: #141813;
   color: var(--text);
   font:
-    16px/1.55 system-ui,
+    16px/1.55 "IBM Plex Sans", system-ui,
     sans-serif;
 }
 * {
@@ -57,9 +57,9 @@ footer a {
 }
 a:hover,
 button:hover,
-.gold,
+.accent,
 .links {
-  color: var(--gold);
+  color: var(--accent);
 }
 a:hover,
 button:hover {
@@ -67,7 +67,7 @@ button:hover {
   text-underline-offset: 4px;
 }
 :focus-visible {
-  outline: 2px solid var(--gold);
+  outline: 2px solid var(--accent);
   outline-offset: 4px;
 }
 .brand {
@@ -120,7 +120,7 @@ h1 {
   margin: 16px 0;
 }
 h1 img {
-  width: 0.94em;
+  width: min(100%, 440px);
   height: auto;
 }
 .lead {
@@ -141,13 +141,13 @@ footer,
   width: 7px;
   height: 7px;
   border-radius: 50%;
-  background: var(--gold);
+  background: var(--accent);
   margin: 0 8px 1px 0;
 }
 .terminal {
   margin-top: 28px;
   border: 1px solid var(--line);
-  background: #1d1e1e;
+  background: #1e241d;
   font: 14px/1.6 var(--mono);
 }
 button {
@@ -169,14 +169,14 @@ button {
   overflow-wrap: anywhere;
 }
 .log div:nth-child(2) {
-  color: var(--gold);
+  color: var(--accent);
   margin-top: 5px;
 }
 .prompt {
   flex-wrap: nowrap;
   gap: 10px;
   padding: 12px 16px;
-  color: var(--gold);
+  color: var(--accent);
 }
 input {
   color: var(--text);
@@ -187,12 +187,12 @@ input {
   background: none;
 }
 input::placeholder {
-  color: #b9b2a7;
+  color: #bfc6b8;
 }
 .prompt button {
   border: 1px solid #897a67;
   padding: 5px 10px;
-  color: var(--gold);
+  color: var(--accent);
 }
 .shortcuts {
   gap: 0 16px;
@@ -212,7 +212,7 @@ figure text {
 figcaption {
   min-height: 42px;
   text-align: center;
-  color: var(--gold);
+  color: var(--accent);
 }
 figure [role="button"] {
   cursor: pointer;
@@ -227,7 +227,7 @@ figure [role="button"]:focus-visible,
   --left: #886345;
   --right: #644b35;
   --top: #d2ab73;
-  stroke: var(--gold);
+  stroke: var(--accent);
 }
 [data-proposed] #consumer .roof {
   --top: #ef9967;
@@ -289,7 +289,7 @@ h2 {
   margin-bottom: 10px;
 }
 .steps h3::first-letter {
-  color: var(--gold);
+  color: var(--accent);
 }
 @media (max-width: 900px) {
   .hero,

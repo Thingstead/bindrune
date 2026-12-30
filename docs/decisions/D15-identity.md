@@ -87,6 +87,8 @@ requires only a superseding record and restoration of prior guidance.
 
 ## Bindrune specification
 
+> **Rename review update.** The [visual preview](../IDENTITY.md#bindrune-mark) proposes 03 in place of B01 for the README and local website. It keeps the Thingstead publisher link and static artwork. The original disposition below records the prior choice. No CLI, workspace, Project, hosting or release change is included.
+
 **28 December 2026 UTC · Lead @jwill824 · Accepted in part**
 
 [Proposal #167](https://github.com/Thingstead/thingstead-forge/issues/167)
