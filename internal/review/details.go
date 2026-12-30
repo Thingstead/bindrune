@@ -2,6 +2,7 @@ package review
 
 import (
 	"crypto/sha256"
+	"encoding/json"
 	"fmt"
 	"path"
 	"reflect"
@@ -49,20 +50,66 @@ func validText(text string, pin *string) bool {
 	return fmt.Sprintf("%x", sha256.Sum256([]byte(text))) == *pin
 }
 
+// Check the envelope of the trusted planner's already cleared candidate.
+// Re-encoding enforces exact header keys and rejects duplicate envelope fields.
+func previewDocument(text, kind string) bool {
+	var doc struct {
+		Version  string          `json:"apiVersion"`
+		Kind     string          `json:"kind"`
+		Metadata json.RawMessage `json:"metadata"`
+		Spec     json.RawMessage `json:"spec"`
+	}
+	if json.Unmarshal([]byte(text), &doc) != nil || doc.Version != "factory/v1alpha1" || doc.Kind != kind ||
+		len(doc.Metadata) == 0 || doc.Metadata[0] != '{' || len(doc.Spec) == 0 || doc.Spec[0] != '{' {
+		return false
+	}
+	raw, err := json.MarshalIndent(doc, "", "  ")
+	return err == nil && text == string(raw)+"\n"
+}
+
 // Validate all rows before exposing any bytes. Exact review uses only the
 // printable ASCII and LF subset supported by the terminal fallback.
 func diffs(plan Plan, files []Document) ([]Diff, bool) {
-	reasons := map[string]string{".tforge/workspace.yaml": "workspace", ".tforge/catalog.yaml": "catalog", ".tforge/profiles/engineering.yaml": "practices"}
-	if len(files) != len(plan.Changes) || len(files) > len(reasons) {
+	// Session.receive still requires alpha1. Projecting local alpha2 rows
+	// here is deliberately separate from admitting a session or a writer.
+	var root string
+	switch plan.APIVersion {
+	case "factory/v1alpha1":
+		root = ".tforge/"
+	case "factory/v1alpha2":
+		root = ".bind/"
+		if plan.Kind != "AdoptionPlan" || plan.Changes == nil || plan.Decisions == nil {
+			return nil, false
+		}
+		unresolved := slices.ContainsFunc(plan.Decisions, func(d Decision) bool { return d.Effective == nil })
+		if plan.Outcome == "needs_decision" {
+			return nil, unresolved && len(files) == 0 && len(plan.Changes) == 0
+		}
+		if unresolved || plan.Outcome != "planned" || len(files) != 3 {
+			return nil, false
+		}
+	default:
+		return nil, false
+	}
+	expected := map[string]struct{ reason, kind string }{
+		root + "catalog.yaml":              {"catalog", "Catalog"},
+		root + "profiles/engineering.yaml": {"practices", "Profile"},
+		root + "workspace.yaml":            {"workspace", "Workspace"},
+	}
+	if len(files) != len(plan.Changes) || len(files) > len(expected) {
 		return nil, false
 	}
 	var result []Diff
 	for i, f := range files {
 		c := plan.Changes[i]
-		if !f.Owned || !f.Cleared || c.Path != f.Path || reasons[c.Path] == "" || reasons[c.Path] != c.Reason || !validText(f.After, c.After) {
+		want, ok := expected[c.Path]
+		if !f.Owned || !f.Cleared || c.Path != f.Path || !ok || want.reason != c.Reason || !validText(f.After, c.After) {
 			return nil, false
 		}
 		if i > 0 && files[i-1].Path >= f.Path {
+			return nil, false
+		}
+		if plan.APIVersion == "factory/v1alpha2" && (c.Action != "create" || !previewDocument(f.After, want.kind)) {
 			return nil, false
 		}
 		switch c.Action {

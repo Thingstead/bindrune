@@ -174,7 +174,6 @@ func FreshPreview(scope *workspace.OnboardingScope, name string, r Resources, ch
 	}
 	plan := review.Plan{APIVersion: "factory/v1alpha1", Kind: "AdoptionPlan", Workspace: name, Layout: layout, Repositories: scope.IDs(),
 		InputsDigest: inputs, PolicyDigest: result.PolicyDigest, BaselineDigest: hashBytes([]byte(`["absent","absent","absent"]`)),
-		Changes: []review.Change{}, Decisions: []review.Decision{}, Outcome: "needs_decision",
 		Readiness: review.Readiness{Local: string(report.Summary.Local), Deployment: string(report.Summary.Deployment)}}
 	details := &review.Details{}
 	for _, finding := range report.Findings {
@@ -192,14 +191,9 @@ func FreshPreview(scope *workspace.OnboardingScope, name string, r Resources, ch
 			}
 		}
 	}
-	for _, m := range result.Managers {
-		plan.Decisions = append(plan.Decisions, review.Decision{Repository: m.Repository, ComponentDigest: m.ComponentDigest, Configured: m.Configured, Effective: m.Effective, Observed: m.Observed, Reason: m.Reason})
-	}
-	if result.Exit == 0 {
-		plan.Outcome = "planned"
-		if err := documents(&plan, details, inv.Components, bundle); err != nil {
-			return empty, "", err
-		}
+	// Public inspection still proves only the legacy destination contract.
+	if err := populateFreshPlan(&plan, details, result, inv.Components, bundle); err != nil {
+		return empty, "", err
 	}
 	if !scope.FreshDestination() {
 		return empty, "", workspace.ErrInvalidBinding

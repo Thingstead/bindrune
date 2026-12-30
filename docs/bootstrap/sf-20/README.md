@@ -11,6 +11,26 @@ guided review. JSON and redirected text stay noninteractive and consume
 no reply. Bare init still requires explicit inputs. Existing discover,
 explain, recall and MCP queries are unchanged.
 
+## Bindrune preview development
+
+The [Bindrune preview specification](ownership.md#bindrune-preview-specification)
+is exercised with synthetic inputs only. Internal tests compose a
+`factory/v1alpha2` AdoptionPlan with `.bind/` paths or an empty change list
+when choices remain unresolved. Catalog, Profile and Workspace bytes stay
+at `factory/v1alpha1`. Both public commands still use the legacy preview.
+Do not move existing data or assume that `init` detects `.bind/` collisions.
+
+From a prepared checkout, run the focused tests with
+
+```sh
+go test -count=1 -run 'Test(FreshPlan|Bindrune)' ./internal/onboarding ./internal/review ./internal/transaction ./internal/reconciliation
+```
+
+The tests cover local diff validation, transaction admission refusal and
+rejection of a portable digest in place of a private reconciliation binding.
+Reconciliation has no AdoptionPlan input. These tests do not establish
+end-to-end writer refusal or [observer qualification](../../decisions/D36-qualification.md#bindrune-preview-evidence).
+
 ## Guided preview
 
 From a parent containing two selected checkouts, try
