@@ -36,6 +36,7 @@ class ApprovalTests(unittest.TestCase):
 
     def test_g02_untrusted_context(self):
         for change in [dict(event="pull_request"), dict(repository="fork/project"),
+                       dict(repository="Thingstead/thingstead-forge"),
                        dict(ref="refs/heads/topic"), dict(fork=True)]:
             self.reject("untrusted request", request=replace(self.request, **change))
 
