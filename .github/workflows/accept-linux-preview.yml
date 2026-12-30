@@ -18,7 +18,10 @@ permissions:
 jobs:
   observe:
     if: >-
-      github.repository == 'Thingstead/thingstead-forge' &&
+      github.repository_owner_id == '22893356' &&
+      github.repository_id == '1503681681' &&
+      (github.repository == 'Thingstead/thingstead-forge' ||
+       github.repository == 'Thingstead/bindrune') &&
       github.ref == 'refs/heads/main' && github.ref_protected &&
       inputs.revision == github.sha && github.run_attempt == 1
     runs-on: ubuntu-latest
@@ -40,6 +43,7 @@ jobs:
         env:
           EXPECTED: ${{ inputs.revision }}
         run: |
+          sh tools/sf08/check-source.sh
           test "$EXPECTED" = "$GITHUB_SHA"
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
           test "$(git rev-parse refs/remotes/origin/main)" = "$GITHUB_SHA"

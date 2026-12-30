@@ -2,6 +2,11 @@
 
 [SF-20](README.md) · [M1.5](../M1.5.md)
 
+[D15](../../decisions/D15-identity.md#bindrune-repository-and-workspace) selects
+`.bind/` to replace `.tforge/`. The following contract governs existing
+workspaces and previews until the replacement is approved for use.
+Do not probe, create or convert a second directory under this decision.
+
 ## Read scope and write scope
 
 Let W denote the destination directory, C its direct .tforge child, and R the

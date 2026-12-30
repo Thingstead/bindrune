@@ -1,5 +1,7 @@
 """Synthetic dispatch inputs only. Never access Actions or run a candidate."""
+import os
 from pathlib import Path
+import subprocess
 from tempfile import TemporaryDirectory
 import unittest
 from zipfile import ZipFile
@@ -96,3 +98,29 @@ class Assembly(unittest.TestCase):
                     a.stage(root, revision, row, review, first, pins, last)
                     v.inspect(v.read(root / "final", pins), revision, False)
                     self.assertEqual(report["assets"], v.snapshot(retained / "candidate"))
+
+
+class SourceIdentity(unittest.TestCase):
+    def test_preview_source(self):
+        script = Path(__file__).resolve().with_name("check-source.sh")
+        schema = Path("docs/bootstrap/sf-08/release-manifest.schema.json")
+        frozen = (script.parents[2] / schema).read_bytes()
+        original = "Thingstead/thingstead-forge"
+        with TemporaryDirectory() as temp:
+            target = Path(temp) / schema
+            target.parent.mkdir(parents=True)
+            for repo, data, allowed in (
+                (original, frozen, True),
+                ("Thingstead/bindrune", frozen, False),
+                ("Other/thingstead-forge", frozen, False),
+                (original, b"{}", False),
+                (original, b"{", False),
+                ("", frozen, False),
+            ):
+                with self.subTest(repository=repo, size=len(data)):
+                    target.write_bytes(data)
+                    result = subprocess.run(
+                        ["sh", str(script)], cwd=temp, capture_output=True,
+                        env={"PATH": os.environ["PATH"], "GITHUB_REPOSITORY": repo},
+                    )
+                    self.assertEqual(result.returncode == 0, allowed, result.stderr)

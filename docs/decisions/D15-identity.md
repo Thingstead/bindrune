@@ -250,3 +250,29 @@ Withdraw the exception if proof fails and retain the zero-attempt rule.
 
 Keep #171 open through at least 5 January 2027 at 18:28 UTC. Consider later
 feedback and reopen affected decisions for objections or new evidence.
+
+## Bindrune repository and workspace
+
+**30 December 2026 UTC · Lead @jwill824 · Accepted in two parts**
+
+[Proposal #175](https://github.com/Thingstead/thingstead-forge/issues/175)
+and its [lead disposition](https://github.com/Thingstead/thingstead-forge/issues/175#issuecomment-8207812663)
+record the solo review, evidence, limits and rationale for deciding early.
+This supersedes the repository deferral and workspace candidate status above.
+
+1. Rename the existing repository to `Thingstead/bindrune`. Prepare the
+   reviewed workflow and infrastructure changes independently of storage.
+   Require verified name control, approved forward and reverse plans,
+   continuous protections and actual execution of both preview jobs.
+   Temporarily allow both names only for owner 22893356 and repository
+   1503681681. Remove the unused name after cutover or reversal and prove
+   rejection. Resolve SF-08 source identity before cutover. Never relabel
+   frozen evidence. Module, distribution, hosting and launch remain separate.
+2. Replace `.tforge/` with `.bind/` for new workspaces and plan an explicit,
+   reversible migration. Preserve the [current contract](../bootstrap/sf-20/ownership.md)
+   until collision refusal, old-writer safety, one authority, versioned plans,
+   consent, recovery and rollback are approved. No automatic conversion,
+   new probes or changes to #171 follow here.
+
+Keep feedback open through at least 6 January 2027 at 02:46:15 UTC.
+Reopen affected decisions for objections or new evidence.
