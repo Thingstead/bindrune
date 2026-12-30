@@ -4,6 +4,7 @@ import re
 from copy import deepcopy
 from pathlib import Path
 
+import yaml
 from jsonschema import Draft202012Validator, ValidationError
 
 HERE = Path(__file__).resolve().parent
@@ -122,3 +123,19 @@ for folder, groups in [
             raise ValueError("incomplete STEAD handoff")
 
 print("Validated two manifest examples, negative controls, 48 + 16 case definitions and seven handoffs.")
+
+# Pin the complete transition condition so an OR cannot bypass a dispatch guard.
+for workflow, job, dispatch in (
+    ("retain", "retain", "inputs.public_artifact && inputs.revision == github.sha"),
+    ("accept", "observe", "inputs.revision == github.sha && github.run_attempt == 1"),
+):
+    path = HERE.parents[2] / ".github/workflows" / f"{workflow}-linux-preview.yml"
+    preview = yaml.safe_load(path.read_text())["jobs"][job]
+    expected = (
+        "github.repository_owner_id == '22893356' && github.repository_id == '1503681681' && "
+        "(github.repository == 'Thingstead/thingstead-forge' || github.repository == 'Thingstead/bindrune') && "
+        "github.ref == 'refs/heads/main' && github.ref_protected && " + dispatch
+    )
+    assert " ".join(preview["if"].split()) == expected, path
+    preflight = preview["steps"][1]["run"]
+    assert preflight.splitlines()[0] == "sh tools/sf08/check-source.sh", path
