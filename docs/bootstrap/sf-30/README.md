@@ -258,3 +258,31 @@ Retain the private store on interruption. A blocked trial needs complete
 evidence and a fresh directory for a repeat. Investigate a failed trial
 before retrying. A known violation takes precedence over missing evidence.
 The diagnostic identifies the trial and stage without echoing raw input.
+
+## Synthetic Bindrune boundary checks
+
+Run `python3 -m unittest tools.sf30.test_bindrune` from the repository root.
+The [D36](../../decisions/D36-qualification.md#bindrune-preview-evidence)
+fixture in `tools/sf30/bindrune.py` models one boundary per trial. The
+controller specifies the subject, command, layout, role and pair of child
+states independently of the observed events. Each authorized inspection
+checks `.tforge` before `.bind`. The first refusal ends inspection.
+
+| Boundary | Synthetic result | Required action |
+| --- | --- | --- |
+| Any | Child absent | Continue to the next child or finish the pair. |
+| Destination | Occupied, including seed only | Close the handle and refuse. |
+| Route or checkout | Seed with missing workspace marker | Close the handle and continue. |
+| Route or checkout | Marker present or marker check denied | Close the handle and refuse. |
+| Any | Child open denied | Refuse immediately. |
+
+Only cleanup, reporting and teardown may follow refusal. A successful
+initial inspection may have a separately specified refresh with renewed
+consent. The fixture reuses descriptor numbers with new generations.
+A clear result applies only to this boundary.
+
+This version uses symbolic identities, synthetic Linux flags and a single
+pass per phase. It does not parse real traces, establish consent, prove
+event completeness or grant qualification. Existing observers and CLI
+behavior are unchanged. Live evidence still needs independent pins, the
+complete route and recheck inventory, platform controls and D37 comparison.
