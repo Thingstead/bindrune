@@ -46,6 +46,11 @@ func TestBindruneOutputParity(t *testing.T) {
 				}
 				out := stream("json")
 				wire := planWire(t, out, exit)
+				frozen, err := os.ReadFile(fmt.Sprintf("testdata/sf30b/%s-%d.json", layout, exit))
+				check(t, err)
+				if string(frozen) != out.Stdout {
+					t.Fatal("writer rehearsal bytes differ from preview")
+				}
 				if out.Stdout != wire+"\n" || strings.Contains(wire, root) || strings.Contains(wire, ".tforge") {
 					t.Fatal("unexpected stream content")
 				}

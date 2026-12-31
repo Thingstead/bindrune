@@ -286,3 +286,66 @@ pass per phase. It does not parse real traces, establish consent, prove
 event completeness or grant qualification. Existing observers and CLI
 behavior are unchanged. Live evidence still needs independent pins, the
 complete route and recheck inventory, platform controls and D37 comparison.
+
+## Ordered boundary windows and isolated preview refusal
+
+These private rehearsals implement part of the [D36 preview checks](../../decisions/D36-qualification.md#bindrune-preview-evidence).
+Keep legacy evidence separate. Public init, authority, release and workspace
+behavior stay unchanged.
+
+### Ordered Linux trace comparison
+
+Use [ordered.observe](../../../tools/sf30/ordered.py) for `bindrune-ordered-v1`.
+The independent controller freezes the header (subject and target pins,
+paired invocation, layout, claim, role, variant and challenge) and the exact
+visit order before observation. Include every initial, edit and refresh
+occurrence. Supply one complete strace window per visit from the first
+protected lookup through the final child close. Preserve the pinned route,
+parent identity, descriptor generation and pre, scan or post position.
+For listing checks supply the independently captured complete listing and
+pin intervening directory identity calls at their zero-based positions.
+Use the actual listed spelling. An empty listing of protected names requires
+zero probes. Never filter extra calls out of a window.
+
+For example, two absent destination lookups must show `.tforge` then
+`.bind`, both with ENOENT. An occupied first child permits its close and
+requires exit 3 without a second probe. A checkout seed permits the next
+name only after a missing marker and close. Freeze the schedule through
+the decisive visit. A matched window alone carries no qualification credit.
+
+This Linux profile covers ASCII fixtures, directory-only opens for direct
+probes, EACCES for unsafe direct opens, ENOTDIR for regular marker files
+and no-follow metadata checks for listings. Other platform mappings need
+their own controls. Retain raw intervals privately. The enclosing recorder
+must establish consent, target, exact invocation and pin lifetimes, validate
+listing completeness, inspect all intervening operations, verify permitted
+cleanup, terminal restoration and teardown, and calibrate before and after.
+Missing observations block. Reject substituted records. Observed forbidden
+attempts fail even on denial.
+
+### Separate SF-28 and SF-29 checks
+
+[CLI parity](../../../internal/cli/init_bindrune_test.go) compares four
+frozen synthetic outputs in both layouts against fresh internal JSON, text
+and guided previews. Each writer rehearsal independently reads the exact
+canonical JSON line including LF and checks a separately pinned SHA-256.
+The trusted coordinator must validate SF-20 and pin the expected bytes
+beforehand. Never accept a pin supplied by the subject.
+
+[SF-28](../../../internal/transaction/portable_test.go) refuses a portable
+input before nonce reservation. [SF-29](../../../internal/reconciliation/portable_test.go)
+refuses it before local transition comparison. A decision-only plan confers
+no evidence consent. Mixed authority, changed bytes and approval paths
+cannot earn the specific preview refusal result. Keep the legacy path and
+digest substitution tests as separate controls.
+
+Run from the checkout with prepared dependencies.
+
+```sh
+python3 -B -m unittest tools.sf30.test_ordered tools.sf30.test_bindrune tools.sf30.test_observer tools.sf30.test_preview tools.sf30.test_decline
+GOWORK=off GOTOOLCHAIN=local GOPROXY=off go test -count=1 ./internal/cli ./internal/transaction ./internal/reconciliation
+```
+
+These tests do not establish independent live custody, observer calibration
+or the four-run checkpoint. On regression withdraw affected results and
+revert these private checks and their fixtures together. No data moves.
