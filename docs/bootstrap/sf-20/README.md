@@ -246,3 +246,18 @@ No failure can select the built-in policy or reuse the last preview.
 The [installed entry point](../../../internal/cli/init_public.go) selects
 the built-in policy explicitly. Activation requires an accepted trusted
 host and separate public qualification.
+
+## Bindrune checkout discovery tests
+
+Run `go test -count=1 -run TestBindruneCheckout ./internal/workspace` on
+macOS or Linux. The private scanner mode runs only in tests on disposable
+checkouts. It starts at a complete, bounded directory listing. It checks
+listed spellings of `.tforge` then `.bind` before dispatching any child,
+including a child that sorts first. Either workspace marker or an unsafe
+entry stops the scan. A seed alone is permitted. Neither protected tree
+is enumerated. An incomplete listing retains the existing limit diagnostic.
+
+The tests cover the [checkout rule](ownership.md#bindrune-preview-specification)
+in isolation. Public onboarding retains its legacy scope and ordinary discovery
+is unchanged. These tests do not qualify destination checks, selected routes,
+concurrent replacement, live observation or workspace migration.
