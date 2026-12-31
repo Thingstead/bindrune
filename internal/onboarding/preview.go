@@ -172,7 +172,12 @@ func FreshPreview(scope *workspace.OnboardingScope, name string, r Resources, ch
 	if err != nil {
 		return empty, "", err
 	}
-	plan := review.Plan{APIVersion: "factory/v1alpha1", Kind: "AdoptionPlan", Workspace: name, Layout: layout, Repositories: scope.IDs(),
+	// Only the pinned scan policy selects the plan envelope and output paths.
+	version := "factory/v1alpha1"
+	if scope.UsesBindruneBoundaries() {
+		version = "factory/v1alpha2"
+	}
+	plan := review.Plan{APIVersion: version, Kind: "AdoptionPlan", Workspace: name, Layout: layout, Repositories: scope.IDs(),
 		InputsDigest: inputs, PolicyDigest: result.PolicyDigest, BaselineDigest: hashBytes([]byte(`["absent","absent","absent"]`)),
 		Readiness: review.Readiness{Local: string(report.Summary.Local), Deployment: string(report.Summary.Deployment)}}
 	details := &review.Details{}
@@ -191,7 +196,6 @@ func FreshPreview(scope *workspace.OnboardingScope, name string, r Resources, ch
 			}
 		}
 	}
-	// Public inspection still proves only the legacy destination contract.
 	if err := populateFreshPlan(&plan, details, result, inv.Components, bundle); err != nil {
 		return empty, "", err
 	}

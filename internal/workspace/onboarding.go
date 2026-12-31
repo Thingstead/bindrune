@@ -46,7 +46,17 @@ func BindOnboarding(destination string, bindings []string) (*OnboardingScope, er
 	return bindOnboarding(destination, bindings, legacyScan)
 }
 
-// Only disposable checkout tests select the fresh Bindrune policy.
+// BindFreshPreview pins both protected names for isolated Bindrune previews.
+// The caller owns the scope. Public init continues to use BindOnboarding.
+func BindFreshPreview(destination string, bindings []string) (*OnboardingScope, error) {
+	return bindOnboarding(destination, bindings, bindruneScan)
+}
+
+// UsesBindruneBoundaries reports the binding policy, not current eligibility.
+func (s *OnboardingScope) UsesBindruneBoundaries() bool {
+	return s.mode == bindruneScan
+}
+
 func bindOnboarding(destination string, bindings []string, mode scanMode) (*OnboardingScope, error) {
 	if mode != legacyScan && mode != bindruneScan {
 		return nil, errUnsafe

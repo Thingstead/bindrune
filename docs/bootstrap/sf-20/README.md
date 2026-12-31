@@ -20,6 +20,13 @@ when choices remain unresolved. Catalog, Profile and Workspace bytes stay
 at `factory/v1alpha1`. Both public commands still use the legacy preview.
 Do not move existing data or assume that `init` detects `.bind/` collisions.
 
+In synthetic parent and independent layouts, the internal planner selects
+the plan version from the bound scope. Only `BindFreshPreview` checks both
+protected names and selects alpha2. Refresh repeats those checks before
+returning a plan. A collision with either name retires that scope and
+withholds the snapshot and local practice pin. Select a fresh destination
+and bind again. No file is created by planning.
+
 From a prepared checkout, run the focused tests with
 
 ```sh
