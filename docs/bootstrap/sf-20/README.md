@@ -36,10 +36,18 @@ and the plan digest. Reselecting the scope invalidates previous answers.
 The session rejects legacy plans and grants no approval to write.
 Public `init` continues to use `review.Start()` and alpha1 plans.
 
+Internal CLI tests pair the fresh binding and review session for JSON,
+redirected text and simulated terminal previews. The three outputs carry
+the same canonical plan for equivalent choices. Deferring a decision
+returns exit 5 with no proposed files. Finishing guided review repeats
+inspection and checks the local evidence and plan before returning output.
+No public flag selects this path. These tests do not qualify a live terminal
+or authorize workspace changes.
+
 From a prepared checkout, run the focused tests with
 
 ```sh
-go test -count=1 -run 'Test(FreshPlan|Bindrune)' ./internal/onboarding ./internal/review ./internal/transaction ./internal/reconciliation
+go test -count=1 -run 'Test(FreshPlan|Bindrune)' ./internal/onboarding ./internal/review ./internal/transaction ./internal/reconciliation ./internal/cli
 ```
 
 The tests cover local diff validation, transaction admission refusal and

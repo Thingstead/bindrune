@@ -94,17 +94,41 @@ func parseInitArgs(args []string, getwd func() (string, error)) (reviewInput, in
 	return in, 0
 }
 
+// The coordinator selects one policy for both binding and review. Neither
+// command spelling nor the resource supplier selects the preview version.
+type previewPolicy uint8
+
+const (
+	legacyPreview previewPolicy = iota
+	bindrunePreview
+)
+
 func bindInit(scope review.Scope) (*workspace.OnboardingScope, error) {
+	return legacyPreview.bind(scope)
+}
+
+func (policy previewPolicy) bind(scope review.Scope) (*workspace.OnboardingScope, error) {
 	bindings := make([]string, len(scope.Bindings))
 	for i, b := range scope.Bindings {
 		bindings[i] = b.ID + "=" + b.Root
 	}
-	return workspace.BindOnboarding(scope.Destination, bindings)
+	switch policy {
+	case legacyPreview:
+		return workspace.BindOnboarding(scope.Destination, bindings)
+	case bindrunePreview:
+		return workspace.BindFreshPreview(scope.Destination, bindings)
+	default:
+		return nil, workspace.ErrInvalidBinding
+	}
 }
 
 // previewWithSource is the private composition root. The host supplies fresh
 // offline resources on each observation. It cannot supply a plan or a writer.
-func previewWithSource(ctx context.Context, in reviewInput, h reviewHost, resources initSource) (out reviewOutput) {
+func previewWithSource(ctx context.Context, in reviewInput, h reviewHost, resources initSource) reviewOutput {
+	return legacyPreview.run(ctx, in, h, resources)
+}
+
+func (policy previewPolicy) run(ctx context.Context, in reviewInput, h reviewHost, resources initSource) (out reviewOutput) {
 	var roots *workspace.OnboardingScope
 	var choices []onboarding.ManagerSelection
 	// Only known evaluation ticks advance this session's high-water mark.
@@ -125,7 +149,7 @@ func previewWithSource(ctx context.Context, in reviewInput, h reviewHost, resour
 		}
 		if roots == nil {
 			var err error
-			roots, err = bindInit(s)
+			roots, err = policy.bind(s)
 			if err != nil {
 				return projection{}
 			}
@@ -163,5 +187,5 @@ func previewWithSource(ctx context.Context, in reviewInput, h reviewHost, resour
 		}
 		return projection{snapshot: x, pins: localPins{Resources: pin}}
 	}
-	return runReview(ctx, in, h)
+	return policy.runReview(ctx, in, h)
 }
