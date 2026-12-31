@@ -99,6 +99,18 @@ func (s Session) receive(x Snapshot) Session {
 	if !x.Complete {
 		return stop(4)
 	}
+	version := "factory/v1alpha1"
+	if s.bindrune {
+		version = "factory/v1alpha2"
+		if x.Baseline != "fresh" || x.Revision != "" || x.Details == nil ||
+			x.Plan.BaselineDigest != digest([3]string{"absent", "absent", "absent"}) {
+			return stop(4)
+		}
+		if s.policyDigest != "" && x.Plan.PolicyDigest != s.policyDigest {
+			return stop(4)
+		}
+		s.policyDigest = x.Plan.PolicyDigest
+	}
 	if x.Baseline == "missing" {
 		s.view.Phase = "scope"
 		s.view.Focus = "bindings"
@@ -114,7 +126,7 @@ func (s Session) receive(x Snapshot) Session {
 			return stop(3)
 		}
 	}
-	if p.APIVersion != "factory/v1alpha1" || p.Kind != "AdoptionPlan" ||
+	if p.APIVersion != version || p.Kind != "AdoptionPlan" ||
 		!pin.MatchString(p.InputsDigest) || !pin.MatchString(p.PolicyDigest) || !pin.MatchString(p.BaselineDigest) ||
 		!readyState(p.Readiness.Local) || !readyState(p.Readiness.Deployment) {
 		return stop(4)
