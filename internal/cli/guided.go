@@ -166,10 +166,26 @@ func preview(p review.Plan, wire, format string) reviewOutput {
 }
 
 func runReview(ctx context.Context, in reviewInput, h reviewHost) reviewOutput {
+	return legacyPreview.runReview(ctx, in, h)
+}
+
+func (policy previewPolicy) runReview(ctx context.Context, in reviewInput, h reviewHost) reviewOutput {
 	if in.ExternalPlan != nil || (in.Format != "" && in.Format != "text" && in.Format != "json") {
 		return refused(2)
 	}
-	s, _ := review.Reduce(review.Start(), review.Select{Scope: in.Scope})
+	var start review.Session
+	switch policy {
+	case legacyPreview:
+		start = review.Start()
+	case bindrunePreview:
+		if !h.previewOnly || h.offer != nil {
+			return refused(3)
+		}
+		start = review.StartBindrunePreview()
+	default:
+		return refused(2)
+	}
+	s, _ := review.Reduce(start, review.Select{Scope: in.Scope})
 	v := s.View()
 	if v.Phase == "stopped" {
 		return refused(v.Exit)
@@ -414,6 +430,19 @@ func finishPreview(ctx context.Context, h reviewHost, s review.Session, selected
 	if p.snapshot.Details == nil || p.snapshot.Details.DeploymentExpired != s.View().DeploymentExpired ||
 		p.pins != pins || !reflect.DeepEqual(p.snapshot.Plan, displayed) {
 		return refused(6)
+	}
+	// Validate refreshed local evidence against the original review view.
+	// Portable bytes alone omit the exact documents and their source evidence.
+	if displayed.APIVersion == "factory/v1alpha2" {
+		prior := s.View()
+		fresh, _ := review.Reduce(review.StartBindrunePreview(), review.Select{Scope: prior.Scope})
+		fresh, req := review.Reduce(fresh, review.Confirm{Prompt: fresh.View().Prompt, Inspect: true})
+		fresh, _ = review.Reduce(fresh, review.Result{Request: req, Snapshot: p.snapshot})
+		now := fresh.View()
+		prior.Generation, now.Generation = nil, nil
+		if now.Phase == "stopped" || !reflect.DeepEqual(prior, now) || canonical(p.snapshot.Plan, now.PlanDigest) != wire {
+			return refused(6)
+		}
 	}
 	return preview(displayed, wire, "text")
 }
