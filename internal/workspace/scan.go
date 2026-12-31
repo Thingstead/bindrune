@@ -104,7 +104,7 @@ func (s Selection) Scan(limits Limits) ([]Inventory, error) {
 }
 
 func (selection Selection) scan(limits Limits, beforeOpen func(string, string)) ([]Inventory, error) {
-	return scanRoots(selection.roots, limits, beforeOpen, false)
+	return scanRoots(selection.roots, limits, beforeOpen, discoveryScan)
 }
 
 // ScanInputs applies SF-05 bounds to the roots pinned by BindOnboarding.
@@ -121,14 +121,17 @@ func (scope *OnboardingScope) scanInputs(limits Limits, beforeOpen func(string, 
 	for _, r := range scope.repositories {
 		roots = append(roots, binding{id: r.id, dir: directory{path: r.root.Name(), info: r.identity()}})
 	}
-	got, err := scanRoots(roots, limits, beforeOpen, true)
+	got, err := scanRoots(roots, limits, beforeOpen, legacyScan)
 	if err != nil || !scope.Current() {
 		return nil, errUnsafe
 	}
 	return got, nil
 }
 
-func scanRoots(roots []binding, limits Limits, beforeOpen func(string, string), onboarding bool) ([]Inventory, error) {
+func scanRoots(roots []binding, limits Limits, beforeOpen func(string, string), mode scanMode) ([]Inventory, error) {
+	if mode > bindruneScan {
+		return nil, errUnsafe
+	}
 	max := DefaultLimits()
 	if len(roots) == 0 || limits.Depth < 0 || limits.Depth > max.Depth ||
 		limits.Entries < 0 || limits.Entries > max.Entries ||
@@ -138,7 +141,7 @@ func scanRoots(roots []binding, limits Limits, beforeOpen func(string, string), 
 	}
 	results := make([]Inventory, 0, len(roots))
 	for _, b := range roots {
-		s := scanner{onboarding: onboarding, result: Inventory{ID: b.id}, remaining: limits, beforeOpen: beforeOpen}
+		s := scanner{mode: mode, result: Inventory{ID: b.id}, remaining: limits, beforeOpen: beforeOpen}
 		if err := s.walkRoot(b.dir); err != nil {
 			return nil, errUnsafe
 		}
@@ -149,9 +152,9 @@ func scanRoots(roots []binding, limits Limits, beforeOpen func(string, string), 
 }
 
 type scanner struct {
-	onboarding bool
-	result     Inventory
-	remaining  Limits
+	mode      scanMode
+	result    Inventory
+	remaining Limits
 	// Per-scan seam for deterministic replacement tests. No shared mutable hooks.
 	beforeOpen func(id, relative string)
 }
@@ -193,29 +196,63 @@ func (d *level) matches(entry os.FileInfo) bool {
 	return err == nil && os.SameFile(entry, now) && d.current()
 }
 
-// Check the exact workspace marker before dispatching any child in a
-// bounded listing. A child can sort before .tforge. Never list its assets.
-func (d *level) checkAuthority(names []string) error {
-	for _, name := range names {
-		if !strings.EqualFold(name, ".tforge") {
-			continue
+// Only checkout tests select bindruneScan until preview activation.
+type scanMode uint8
+
+const (
+	discoveryScan scanMode = iota
+	legacyScan
+	bindruneScan
+)
+
+func (m scanMode) protected() []string {
+	switch m {
+	case legacyScan:
+		return []string{".tforge"}
+	case bindruneScan:
+		return []string{".tforge", ".bind"}
+	default:
+		return nil
+	}
+}
+
+// Use policy order, never filesystem or lexical order. Only look up a
+// spelling already present in the complete, collision-checked listing.
+func (m scanMode) checkAuthority(names []string, check func(string) error) error {
+	for _, protected := range m.protected() {
+		for _, name := range names {
+			if !strings.EqualFold(name, protected) {
+				// Reject ambiguous lowercasing (for example dotted capital I)
+				// instead of excluding an unchecked directory.
+				if strings.ToLower(name) == protected {
+					return errUnsafe
+				}
+				continue
+			}
+			if err := check(name); err != nil {
+				return err
+			}
 		}
-		entry, err := d.root.Lstat(name)
-		if err != nil || !entry.IsDir() {
-			return errUnsafe
-		}
-		config, err := d.root.OpenRoot(name)
-		if err != nil {
-			return errUnsafe
-		}
-		defer config.Close()
-		info, err := config.Stat(".")
-		if err != nil || !os.SameFile(entry, info) || !d.matches(entry) {
-			return errUnsafe
-		}
-		if _, err := config.Lstat("workspace.yaml"); !os.IsNotExist(err) || !d.matches(entry) {
-			return errUnsafe
-		}
+	}
+	return nil
+}
+
+func (d *level) checkMarker(name string) error {
+	entry, err := d.root.Lstat(name)
+	if err != nil || !entry.IsDir() {
+		return errUnsafe
+	}
+	config, err := d.root.OpenRoot(name)
+	if err != nil {
+		return errUnsafe
+	}
+	defer config.Close()
+	info, err := config.Stat(".")
+	if err != nil || !os.SameFile(entry, info) || !d.matches(entry) {
+		return errUnsafe
+	}
+	if _, err := config.Lstat("workspace.yaml"); !os.IsNotExist(err) || !d.matches(entry) {
+		return errUnsafe
 	}
 	return nil
 }
@@ -251,7 +288,7 @@ func (s *scanner) walk(d *level, rel string, depth int) error {
 		return nil
 	}
 	s.remaining.Entries -= len(names)
-	if s.onboarding && (!distinctNames(names) || d.checkAuthority(names) != nil) {
+	if s.mode != discoveryScan && (!distinctNames(names) || s.mode.checkAuthority(names, d.checkMarker) != nil) {
 		return errUnsafe
 	}
 	slices.Sort(names)
@@ -271,11 +308,11 @@ func (s *scanner) walk(d *level, rel string, depth int) error {
 		switch {
 		case entry.IsDir():
 			directoryName := name
-			if s.onboarding {
+			if s.mode != discoveryScan {
 				// A different spelling can still name the same excluded directory.
 				directoryName = strings.ToLower(name)
 			}
-			if s.onboarding && strings.EqualFold(name, ".tforge") {
+			if slices.ContainsFunc(s.mode.protected(), func(protected string) bool { return strings.EqualFold(name, protected) }) {
 				continue
 			}
 			switch directoryName {
@@ -344,7 +381,7 @@ func safeName(name string) bool {
 // only, even if its contents are large, malformed or executable.
 func (s *scanner) selectFile(d *level, rel string, entry os.FileInfo) error {
 	name := entry.Name()
-	if s.onboarding {
+	if s.mode != discoveryScan {
 		switch name {
 		case "go.mod", "go.work", "mise.toml", ".mise.toml":
 			return s.readContent(d, rel, entry)
@@ -372,11 +409,11 @@ func (s *scanner) selectFile(d *level, rel string, entry os.FileInfo) error {
 // SameFile alone cannot detect a new link to the same inode.
 func (s *scanner) currentContent(d *level, entry os.FileInfo) bool {
 	now, err := d.root.Lstat(entry.Name())
-	return err == nil && os.SameFile(entry, now) && (!s.onboarding || singleLink(now)) && d.current()
+	return err == nil && os.SameFile(entry, now) && (s.mode == discoveryScan || singleLink(now)) && d.current()
 }
 
 func (s *scanner) readContent(d *level, rel string, entry os.FileInfo) error {
-	if s.onboarding && !singleLink(entry) {
+	if s.mode != discoveryScan && !singleLink(entry) {
 		return errUnsafe
 	}
 	name := entry.Name()
@@ -400,7 +437,7 @@ func (s *scanner) readContent(d *level, rel string, entry os.FileInfo) error {
 	}
 	defer f.Close()
 	opened, err := f.Stat()
-	if err != nil || !opened.Mode().IsRegular() || !os.SameFile(entry, opened) || (s.onboarding && !singleLink(opened)) {
+	if err != nil || !opened.Mode().IsRegular() || !os.SameFile(entry, opened) || (s.mode != discoveryScan && !singleLink(opened)) {
 		return errUnsafe
 	}
 	if !s.currentContent(d, entry) {
