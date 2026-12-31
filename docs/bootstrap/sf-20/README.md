@@ -261,3 +261,22 @@ The tests cover the [checkout rule](ownership.md#bindrune-preview-specification)
 in isolation. Public onboarding retains its legacy scope and ordinary discovery
 is unchanged. These tests do not qualify destination checks, selected routes,
 concurrent replacement, live observation or workspace migration.
+
+## Fresh Bindrune binding tests
+
+Run `go test -count=1 -run TestBindrune ./internal/workspace` on macOS
+or Linux. The private binding mode connects the checkout scanner to
+disposable parent and independent layouts. It requires an explicit
+destination with both protected names absent. It checks `.tforge` first
+and stops at the first collision or uncertain result. Refused scopes
+cannot be reused even if the collision disappears.
+
+Selected paths cannot descend through either protected tree. Check for
+workspace markers below the destination along a parent route and at each
+selected checkout. An independent checkout grants no marker access to
+its ancestors. Recheck pinned identities and boundaries around each scan.
+Discard the inventory on a failed recheck.
+
+Public `init` still uses legacy binding. These tests use the existing
+directory operations on temporary fixtures. They grant no restricted-open,
+live observation, concurrent replacement, conversion or activation credit.
