@@ -9,6 +9,7 @@ import (
 	"runtime"
 	"slices"
 	"strings"
+	"sync/atomic"
 )
 
 // OnboardingScope pins local directory identities. Binding grants neither
@@ -16,6 +17,8 @@ import (
 type OnboardingScope struct {
 	destination  route
 	repositories []route
+	mode         scanMode
+	refused      atomic.Bool
 }
 
 // A route contains the traversed identities from / through the explicit root.
@@ -40,6 +43,14 @@ func (r route) identity() os.FileInfo { return r.ancestors[len(r.ancestors)-1] }
 // BindOnboarding checks syntax before opening any directory. The caller
 // must close a successful selection. SF-05 selection remains independent.
 func BindOnboarding(destination string, bindings []string) (*OnboardingScope, error) {
+	return bindOnboarding(destination, bindings, legacyScan)
+}
+
+// Only disposable checkout tests select the fresh Bindrune policy.
+func bindOnboarding(destination string, bindings []string, mode scanMode) (*OnboardingScope, error) {
+	if mode != legacyScan && mode != bindruneScan {
+		return nil, errUnsafe
+	}
 	if destination == "" || len(bindings) == 0 {
 		return nil, ErrInvalidBinding
 	}
@@ -54,13 +65,21 @@ func BindOnboarding(destination string, bindings []string) (*OnboardingScope, er
 	if !supported {
 		return nil, errUnsafe
 	}
-	w, err := openRoute(destination)
+	w, err := mode.openRoute(destination, nil)
 	if err != nil {
 		return nil, errUnsafe
 	}
-	s := &OnboardingScope{destination: w}
+	s := &OnboardingScope{destination: w, mode: mode}
+	var workspace *route
+	if mode == bindruneScan {
+		if !freshBoundary(w.root, onboardingChild) {
+			s.Close()
+			return nil, errUnsafe
+		}
+		workspace = &w
+	}
 	for _, id := range slices.Sorted(maps.Keys(paths)) {
-		r, err := openRoute(paths[id])
+		r, err := mode.openRoute(paths[id], workspace)
 		if err != nil {
 			s.Close()
 			return nil, errUnsafe
@@ -93,25 +112,42 @@ func (s *OnboardingScope) Close() error {
 }
 
 // Current repeats physical containment checks and marker probes before use.
-// The destination may have an existing baseline. Its ownership is a separate gate.
+// Legacy binding permits a baseline. A fresh Bindrune refusal retires the scope.
 func (s *OnboardingScope) Current() bool {
 	if s == nil || len(s.repositories) == 0 {
 		return false
 	}
-	w := s.destination
-	if !w.current(nil) {
+	if s.refused.Load() {
 		return false
 	}
-	c, err := onboardingChild(w.root, ".tforge")
-	if err != nil && !errors.Is(err, fs.ErrNotExist) {
+	ok := s.current()
+	if !ok && s.mode == bindruneScan {
+		s.refused.Store(true)
+	}
+	return ok
+}
+
+func (s *OnboardingScope) current() bool {
+	w := s.destination
+	if !w.current(nil, s.mode) {
 		return false
 	}
 	var output os.FileInfo
-	if err == nil {
-		defer c.Close()
-		output, err = c.Stat()
-		if err != nil {
+	if s.mode == bindruneScan {
+		if !freshBoundary(w.root, onboardingChild) {
 			return false
+		}
+	} else {
+		c, err := onboardingChild(w.root, ".tforge")
+		if err != nil && !errors.Is(err, fs.ErrNotExist) {
+			return false
+		}
+		if err == nil {
+			defer c.Close()
+			output, err = c.Stat()
+			if err != nil {
+				return false
+			}
 		}
 	}
 	parent := s.repositories[0].contains(w.identity())
@@ -124,14 +160,30 @@ func (s *OnboardingScope) Current() bool {
 				return false
 			}
 		}
-		if !r.current(w.identity()) {
+		if !r.current(&w, s.mode) {
 			return false
 		}
 	}
 	return true
 }
 
-func openRoute(name string) (route, error) {
+// Only a definite absence permits the next probe. Never inspect contents
+// to decide whether an occupied destination can be used.
+func freshBoundary(root *os.File, open func(*os.File, string) (*os.File, error)) bool {
+	for _, name := range bindruneScan.protected() {
+		child, err := open(root, name)
+		if err == nil {
+			child.Close()
+			return false
+		}
+		if !errors.Is(err, fs.ErrNotExist) {
+			return false
+		}
+	}
+	return true
+}
+
+func (mode scanMode) openRoute(name string, workspace *route) (route, error) {
 	// Avoid silently cleaning away a selected link or missing component.
 	for _, part := range strings.Split(name, "/") {
 		if part == ".." {
@@ -152,14 +204,25 @@ func openRoute(name string) (route, error) {
 			}
 		}
 	}
-	return walkRoute(path, nil, nil)
+	// Reject the whole explicit path before descending through a protected
+	// component, including one supplied by the current working directory.
+	if mode == bindruneScan {
+		for part := range strings.SplitSeq(path, "/") {
+			for _, protected := range mode.protected() {
+				if strings.EqualFold(part, protected) || strings.ToLower(part) == protected {
+					return route{}, errUnsafe
+				}
+			}
+		}
+	}
+	return mode.walkRoute(path, nil, workspace, noWorkspaceMarker)
 }
 
-func (r route) current(workspace os.FileInfo) bool {
+func (r route) current(workspace *route, mode scanMode) bool {
 	if _, err := r.root.Stat(); err != nil {
 		return false
 	}
-	checked, err := walkRoute(r.root.Name(), r.ancestors, workspace)
+	checked, err := mode.walkRoute(r.root.Name(), r.ancestors, workspace, noWorkspaceMarker)
 	if err != nil {
 		return false
 	}
@@ -170,7 +233,7 @@ func (r route) current(workspace os.FileInfo) bool {
 // Walk only explicit components. For a parent layout, check every selected
 // directory below W for competing authority. For disjoint roots check only
 // the checkout itself. Never probe arbitrary ancestors for metadata.
-func walkRoute(path string, expected []os.FileInfo, workspace os.FileInfo) (route, error) {
+func (mode scanMode) walkRoute(path string, expected []os.FileInfo, workspace *route, clear func(*os.File, string) bool) (route, error) {
 	var r route
 	var below bool
 	for part := range strings.SplitSeq(path, "/") {
@@ -192,21 +255,28 @@ func walkRoute(path string, expected []os.FileInfo, workspace os.FileInfo) (rout
 			return route{}, errUnsafe
 		}
 		if workspace != nil {
-			if below || i == len(expected)-1 {
-				if !noWorkspaceMarker(child) {
-					child.Close()
-					return route{}, errUnsafe
+			last := i == len(expected)-1 || expected == nil && child.Name() == path
+			if last && mode == bindruneScan && workspace.contains(info) {
+				child.Close()
+				return route{}, errUnsafe
+			}
+			if below || last {
+				for _, name := range mode.protected() {
+					if !clear(child, name) {
+						child.Close()
+						return route{}, errUnsafe
+					}
 				}
 			}
-			below = below || os.SameFile(workspace, info)
+			below = below || os.SameFile(workspace.identity(), info)
 		}
 		r.ancestors = append(r.ancestors, info)
 	}
 	return r, nil
 }
 
-func noWorkspaceMarker(root *os.File) bool {
-	config, err := onboardingChild(root, ".tforge")
+func noWorkspaceMarker(root *os.File, name string) bool {
+	config, err := onboardingChild(root, name)
 	if err != nil {
 		return errors.Is(err, fs.ErrNotExist)
 	}
@@ -225,6 +295,9 @@ func noWorkspaceMarker(root *os.File) bool {
 func (s *OnboardingScope) FreshDestination() bool {
 	if !s.Current() {
 		return false
+	}
+	if s.mode == bindruneScan {
+		return true
 	}
 	child, err := onboardingChild(s.destination.root, ".tforge")
 	if err == nil {

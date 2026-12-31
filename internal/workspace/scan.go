@@ -121,8 +121,11 @@ func (scope *OnboardingScope) scanInputs(limits Limits, beforeOpen func(string, 
 	for _, r := range scope.repositories {
 		roots = append(roots, binding{id: r.id, dir: directory{path: r.root.Name(), info: r.identity()}})
 	}
-	got, err := scanRoots(roots, limits, beforeOpen, legacyScan)
+	got, err := scanRoots(roots, limits, beforeOpen, scope.mode)
 	if err != nil || !scope.Current() {
+		if scope.mode == bindruneScan {
+			scope.refused.Store(true)
+		}
 		return nil, errUnsafe
 	}
 	return got, nil
