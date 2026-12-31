@@ -26,7 +26,7 @@ Status applies to the decision, not to an implemented feature. The agreed princi
 | [D20](D20-recovery.md) | Accepted for specification | Portable decision recovery and evidence revalidation |
 | [D21](D21-qualification.md) | Accepted for specification | Native runtime and SteadKit qualification |
 | [D22](D22-native-preview.md) | Accepted | Native preview support, qualification and packaging policy |
-| [D23](D23-preview-integrity.md) | Accepted for specification | Preview packaging and release integrity |
+| [D23](D23-preview-integrity.md#bindrune-distribution) | Accepted for specification | Bindrune preview distribution, release manifest v1alpha2 and immutable promotion ([#191](https://github.com/Thingstead/bindrune/issues/191)) |
 | [D24](D24-macos-qualification.md) | Accepted for specification | macOS ARM64 standalone qualification |
 | [D25](D25-approval-store.md) | Proposed | Protected approval store and individual and organization release policies |
 | [D26](D26-workspace-adoption.md) | Accepted for specification | Reviewable workspace adoption in separate and parent directories |
