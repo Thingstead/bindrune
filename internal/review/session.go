@@ -97,6 +97,8 @@ type View struct {
 }
 
 type Session struct {
+	bindrune     bool
+	policyDigest string
 	view         View
 	pending      Inspection
 	prior        *View
@@ -154,6 +156,25 @@ func Start() Session {
 	return Session{view: View{Phase: "scope", Focus: "destination", Fields: []string{"destination", "name", "bindings"}}}
 }
 
+// StartBindrunePreview selects read-only alpha2 review before any snapshot
+// arrives. The coordinator still owns physical binding and refresh checks.
+func StartBindrunePreview() Session {
+	s := Start()
+	s.bindrune = true
+	return s
+}
+
+func protectedPath(root string) bool {
+	for _, part := range strings.Split(root, "/") {
+		for _, name := range []string{".tforge", ".bind"} {
+			if strings.EqualFold(part, name) || strings.ToLower(part) == name {
+				return true
+			}
+		}
+	}
+	return false
+}
+
 func stop(exit int) Session {
 	reason := map[int]string{2: "invalid_input", 3: "unsafe_or_unreadable", 4: "incomplete", 130: "cancelled"}[exit]
 	return Session{view: View{Phase: "stopped", Exit: exit, Reason: reason}}
@@ -177,7 +198,13 @@ func Reduce(s Session, event Event) (Session, Inspection) {
 		if exit != 0 {
 			return stop(exit), Inspection{}
 		}
-		return Session{view: View{Phase: "scope", Focus: "inspect", Prompt: &Prompt{}, Scope: scope, Layout: layout}}, Inspection{}
+		if s.bindrune && (protectedPath(scope.Destination) || slices.ContainsFunc(scope.Bindings, func(b Binding) bool {
+			return protectedPath(b.Root)
+		})) {
+			return stop(3), Inspection{}
+		}
+		v := View{Phase: "scope", Focus: "inspect", Prompt: &Prompt{}, Scope: scope, Layout: layout}
+		return Session{bindrune: s.bindrune, view: v}, Inspection{}
 	case Confirm:
 		if s.view.Prompt == nil || s.view.Prompt != e.Prompt {
 			return s, Inspection{}

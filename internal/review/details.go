@@ -70,8 +70,7 @@ func previewDocument(text, kind string) bool {
 // Validate all rows before exposing any bytes. Exact review uses only the
 // printable ASCII and LF subset supported by the terminal fallback.
 func diffs(plan Plan, files []Document) ([]Diff, bool) {
-	// Session.receive still requires alpha1. Projecting local alpha2 rows
-	// here is deliberately separate from admitting a session or a writer.
+	// Session.receive checks the independently selected version before projection.
 	var root string
 	switch plan.APIVersion {
 	case "factory/v1alpha1":
@@ -174,6 +173,11 @@ func (s Session) details(x Snapshot, owners map[string]string) Session {
 	v.Suggestions = slices.Clone(d.Suggestions)
 	v.DeploymentExpired = d.DeploymentExpired
 	if len(v.Questions) > 0 {
+		if s.bindrune {
+			if _, ok := diffs(x.Plan, d.Files); !ok {
+				return stop(4)
+			}
+		}
 		if len(d.Files) != 0 {
 			return stop(3)
 		}
@@ -263,7 +267,8 @@ func (s Session) finish(e Replanned) Session {
 		return s
 	}
 	old := s.prior
-	next := Session{view: s.view, fixedChanges: s.fixedChanges}.receive(e.Snapshot)
+	s.prior, s.replan = nil, Replan{}
+	next := s.receive(e.Snapshot)
 	v := next.view
 	if v.Phase == "stopped" || v.Phase == "scope" {
 		return next

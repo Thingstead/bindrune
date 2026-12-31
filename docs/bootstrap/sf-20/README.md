@@ -27,6 +27,15 @@ returning a plan. A collision with either name retires that scope and
 withholds the snapshot and local practice pin. Select a fresh destination
 and bind again. No file is created by planning.
 
+Use the internal `review.StartBindrunePreview()` session only with fresh
+snapshots from the trusted planner. Confirm the selected scope before
+inspection. The coordinator remains responsible for physical checks.
+An unresolved choice shows questions without file contents. After the
+planner resolves the choice, review shows the three proposed creations
+and the plan digest. Reselecting the scope invalidates previous answers.
+The session rejects legacy plans and grants no approval to write.
+Public `init` continues to use `review.Start()` and alpha1 plans.
+
 From a prepared checkout, run the focused tests with
 
 ```sh

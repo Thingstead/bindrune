@@ -3,6 +3,7 @@
 package onboarding
 
 import (
+	"encoding/json"
 	"os"
 	"path/filepath"
 	"reflect"
@@ -51,6 +52,29 @@ func checkBindruneFiles(t *testing.T, x review.Snapshot) {
 	}
 }
 
+func reviewPreview(t *testing.T, dest, repo string, x review.Snapshot) review.Session {
+	t.Helper()
+	scope := review.Scope{Destination: dest, Name: "demo", Bindings: []review.Binding{{ID: "demo/app", Root: repo}}}
+	s, _ := review.Reduce(review.StartBindrunePreview(), review.Select{Scope: scope})
+	s, req := review.Reduce(s, review.Confirm{Prompt: s.View().Prompt, Inspect: true})
+	s, _ = review.Reduce(s, review.Result{Request: req, Snapshot: x})
+	return s
+}
+
+func checkPreviewView(t *testing.T, s review.Session, x review.Snapshot) {
+	t.Helper()
+	v := s.View()
+	raw, err := json.Marshal(x.Plan)
+	if err != nil || v.Phase != "review" || v.Layout != x.Plan.Layout || v.PlanDigest != hashBytes(raw) || len(v.Diffs) != 3 {
+		t.Fatalf("review phase %q, exit %d, diffs %d", v.Phase, v.Exit, len(v.Diffs))
+	}
+	for i, d := range v.Diffs {
+		if d.Document != x.Details.Files[i] || d.Action != "create" {
+			t.Fatalf("review changed file %d", i)
+		}
+	}
+}
+
 func TestBindrunePlanner(t *testing.T) {
 	for _, layout := range []string{"parent", "independent"} {
 		t.Run(layout, func(t *testing.T) {
@@ -84,6 +108,7 @@ func TestBindrunePlanner(t *testing.T) {
 				t.Fatal(err)
 			}
 			checkBindruneFiles(t, got)
+			checkPreviewView(t, reviewPreview(t, dest, repo, got), got)
 			if pin == "" || pin != oldPin || got.Plan.Layout != layout {
 				t.Fatal("unexpected layout or practice pin")
 			}
@@ -100,9 +125,17 @@ func TestBindrunePlanner(t *testing.T) {
 				len(p.Decisions) != 1 || len(p.Changes) != 0 || conflict.Details == nil || len(conflict.Details.Files) != 0 {
 				t.Fatalf("conflict: %v", err)
 			}
-			choice := ManagerSelection{Component: p.Decisions[0].ComponentDigest, Manager: "npm"}
+			session := reviewPreview(t, dest, repo, conflict)
+			v := session.View()
+			if v.Phase != "practices" || v.Focus != p.Decisions[0].ComponentDigest || len(v.Diffs) != 0 {
+				t.Fatal("expected only a manager question")
+			}
+			pending, req := session.Choose(review.Answer{Generation: v.Generation, PlanDigest: v.PlanDigest, Component: v.Focus, Manager: "npm"})
+			choice := ManagerSelection{Component: req.Answer().Component, Manager: req.Answer().Manager}
 			resolved, again, err := FreshPreview(s, "demo", r, []ManagerSelection{choice})
 			checkBindruneFiles(t, resolved)
+			done, _ := review.Reduce(pending, review.Replanned{Request: req, Snapshot: resolved})
+			checkPreviewView(t, done, resolved)
 			if err != nil || again != next {
 				t.Fatalf("replan: %v", err)
 			}
