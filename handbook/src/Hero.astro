@@ -1,0 +1,65 @@
+---
+const { hero } = Astro.locals.starlightRoute.entry.data;
+const guides = [
+  ['start', 'Trace a dependency', 'Build the CLI and find the formula that references an archive.'],
+  ['workspaces', 'Preview a workspace', 'Review proposed files before making a change.'],
+  ['verification', 'Verify a build', 'Read the Linux evidence and see which checks remain.'],
+  ['architecture', 'Architecture', 'Find the component responsible for each decision.'],
+  ['roadmap', 'Roadmap and STEAD', 'Explore the milestones and stages of a change.'],
+];
+---
+<section class="intro">
+  <div>
+    <div class="kicker">Thingstead / Source preview</div>
+    <h1 id="_top">Bindrune handbook</h1>
+    <p>{hero?.tagline}</p>
+    <div class="actions">
+      <a href="/docs/start/">Build from source <span aria-hidden="true">→</span></a>
+      <a href="/">Try the demo</a>
+    </div>
+  </div>
+  <div class="diagram" aria-hidden="true">
+    <svg viewBox="0 0 360 258" fill="none">
+      <defs><pattern id="grid" width="16" height="16" patternUnits="userSpaceOnUse">
+        <circle cx="8" cy="8" r="1" fill="#6e806d" opacity=".48"/>
+      </pattern></defs>
+      <rect width="360" height="258" fill="url(#grid)"/>
+      <g stroke="#9baf8a" stroke-width="1.5">
+        <path d="M80 71V129H280V187"/><path d="M80 129V187M280 129V71" stroke-dasharray="4 6" opacity=".45"/>
+        <circle cx="80" cy="187" r="4"/><circle cx="280" cy="71" r="4"/>
+      </g>
+      <g fill="#222c22" stroke="#819477">
+        <rect x="19" y="29" width="122" height="42" rx="7"/>
+        <rect x="205" y="187" width="150" height="42" rx="7"/>
+      </g>
+      <g fill="#f5ead4" font-family="ui-monospace,monospace" font-size="14" text-anchor="middle">
+        <text x="80" y="55">git-shelf</text><text x="280" y="213">homebrew-tap</text>
+      </g>
+      <image href="/docs/bindrune-app.svg" x="137" y="86" width="86" height="86"/>
+    </svg>
+  </div>
+</section>
+<nav aria-label="Handbook guides" class="guides">
+  {guides.map(([slug, title, description], i) => (
+    <a href={`/docs/${slug}/`}>
+      <span class="number">0{i+1}</span>
+      <span><strong>{title}</strong><small>{description}</small></span>
+      <span aria-hidden="true">→</span>
+    </a>
+  ))}
+</nav>
+<style>
+  .intro { display:grid; grid-template-columns: 1.5fr 1fr; align-items:center; gap:2rem; padding-block:clamp(1.5rem,5vw,4.5rem); }
+  .diagram { background:#141813; border:1px solid #41483d; border-radius:1rem; padding:1rem; }
+  svg { display:block; width:100%; }
+  h1 { font-size:clamp(2.3rem,5vw,4.25rem); line-height:1.05; letter-spacing:-.055em; margin-block:1rem; }
+  p { color:var(--sl-color-gray-2); max-width:57ch; }
+  .actions { display:flex; gap:1.5rem; align-items:center; margin-top:1.75rem; flex-wrap:wrap; }
+  .actions a {color:var(--sl-color-text-accent);}
+  .actions a:first-child { background:var(--sl-color-text-accent); color:var(--sl-color-bg); padding:.65rem 1.1rem; border-radius:.45rem; text-decoration:none; font-weight:650; }
+  .number,.kicker { font: .8rem var(--sl-font-mono); color:var(--sl-color-text-accent); letter-spacing:.1em; text-transform:uppercase; }
+  .guides a { display:grid; grid-template-columns:auto 1fr auto; align-items:baseline; gap:1.4rem; border-top:1px solid var(--sl-color-hairline); padding:1.1rem .25rem; text-decoration:none; color:var(--sl-color-white); }
+  .guides a:hover strong,.guides a:focus-visible strong { text-decoration:underline; color:var(--sl-color-text-accent); }
+  small { display:block; font-size:.95rem; color:var(--sl-color-gray-2); }
+  @media(max-width:48rem) { .intro { grid-template-columns:1fr; } .diagram { display:none; } .guides a {gap:.8rem;} }
+</style>

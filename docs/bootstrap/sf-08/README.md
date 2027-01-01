@@ -8,6 +8,16 @@ Go toolchain can build and test the offline source without registry access.
 The proposed first preview is `v0.1.0-alpha.1`. No tag or release exists by
 virtue of this document.
 
+## What the Linux rehearsal demonstrated
+
+[PR #194](https://github.com/Thingstead/bindrune/pull/194) added the v1alpha2
+packaging and verification path. At [309a453](https://github.com/Thingstead/bindrune/commit/309a453d5325c9356b5856627c4c77ae79a2865d),
+[the hosted comparison](https://github.com/Thingstead/bindrune/actions/runs/53086227014)
+matched two native Linux AMD64 builds. The [package-only workflow](../../../tools/sf08/PACKAGE-WORKFLOW.md)
+skipped executable launch, uploaded no artifacts and reported `eligible=false`.
+The legacy retention and acceptance workflows remain separate. Independent
+offline rebuilding, clean-machine verification and release approval remain open.
+
 ## Bindrune distribution
 
 [D23 revision](../../decisions/D23-preview-integrity.md#bindrune-distribution)
@@ -30,7 +40,7 @@ two-target selection. The schema permits a nonempty supported subset,
 but the submitted inventory cannot select that subset for the caller.
 The validator checks structure, wire format, targets and filenames.
 It cannot authenticate a pin, qualify a target or
-authorize promotion. Assembly and release tooling remain unchanged.
+authorize promotion. A packaging comparison does not authorize candidate assembly or release.
 
 Use `Thingstead/bindrune`, module `github.com/Thingstead/bindrune` and
 `cmd/bindrune`. Preserve the legacy source target, user-managed `tforge`

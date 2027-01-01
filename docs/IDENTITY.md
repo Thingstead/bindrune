@@ -5,9 +5,11 @@
 Introduce **Bindrune by Thingstead** on first contact and **Bindrune** thereafter.
 The product was previously called Thingstead Forge. The repository and Go module are now `Thingstead/bindrune` and `github.com/Thingstead/bindrune`, respectively. Public launch and trademark clearance remain separate decisions.
 
-Thingstead is the publisher. **Stead** is the family name for its software engineering tools and practices. **Bindrune** is the open-source, local-first software factory. It implements the **STEAD Method**. Developers use **SteadKit**, the extension SDK, to add providers, blueprints and workflow stages.
+Thingstead is the publisher. **Stead** is the family name for its software engineering tools and practices. **Bindrune** is the open-source, local-first software factory. It implements the **STEAD Method**. **SteadKit** is the planned SDK for providers, blueprints and workflow stages.
 
-Keep the Home Path mark with the Thingstead publisher link. In a shell, `~/` expands to a path. Build `bindrune` from `./cmd/bindrune`. Existing scripts can still build `./cmd/thingstead-forge`. The optional `tforge` shorthand invokes the same executable with identical arguments, configuration, permissions and exit status. Use the full command in scripts and installation examples. Offer the shorthand only by explicit opt-in and check for an existing executable, shell function or alias first. [Datadog also distributes a command named tforge](https://pkg.go.dev/github.com/DataDog/tforge/cmd/tforge). Leave existing commands untouched. The configuration directory name is independent of alias installation.
+Build `bindrune` from `./cmd/bindrune` and use that spelling in new examples. Preserve the compatibility target `./cmd/thingstead-forge`, existing MCP identity and user-managed `tforge` bindings. Bindrune installs no shorthand. Leave existing commands, functions and aliases untouched. See the [source compatibility check](../CONTRIBUTING.md#run-the-offline-go-slice).
+
+Keep the Home Path mark with the Thingstead publisher link. In a shell, `~/` expands to a path.
 
 | Surface | Name |
 |---|---|
@@ -25,7 +27,7 @@ The source build supports both command names. Distribution remains separate.
 
 - **Product** — Use Bindrune in the README and landing preview. Preserve existing integration identifiers.
 - **Method** — STEAD expands to Specify, Translate, Execute, Assess, Deliver. Use title case for the family name Stead. The method can be documented and adopted independently.
-- **Interfaces** — Thingstead Forge Studio covers visual clients. Use Thingstead Forge CLI, Thingstead Forge Server and Thingstead Forge Runner for the corresponding distribution roles.
+- **Interfaces** — Use Bindrune for the product and describe the CLI, server and worker by function. [D15](decisions/D15-identity.md#scope-of-acceptance) retains the separate Thingstead Forge Studio and Thingstead Forge Cloud names.
 - **Extension authors** — SteadKit names the SDK and contract tooling. A plugin built with SteadKit still declares its own publisher, compatibility, capabilities and permissions.
 - **Component names** — Pair each Nordic name with its function on first use. Search, navigation, help and accessible labels should work with everyday terms such as workspace, agents and verification.
 
@@ -48,11 +50,11 @@ These are product names inspired by Nordic language and imagery. Their responsib
 
 ## Usage example
 
-A maintainer opens **Workspace · Havn**, checks **Impact · Fjord**, and asks Thingstead Forge to prepare a change. A status message might read “Assess · Two checks passed. Mobile review is pending.” The details show evidence from Varde and link to the applicable Edda decision. A first-time user can complete the review without knowing any component name.
+A maintainer opens **Workspace · Havn**, checks **Impact · Fjord**, and asks Bindrune to prepare a change. A status message might read “Assess · Two checks passed. Mobile review is pending.” The details show evidence from Varde and link to the applicable Edda decision. A first-time user can complete the review without knowing any component name.
 
 ## Nidavellir
 
-Nidavellir is the default dark theme for Thingstead Forge. The [design configuration](../.bind/design.yaml) selects the [initial token set](../.bind/nidavellir.yaml). An explicit selection takes precedence. The default leaves light mode and the settings of managed repositories alone.
+Nidavellir is the default dark theme for Bindrune. The [design configuration](../.bind/design.yaml) selects the [initial token set](../.bind/nidavellir.yaml). An explicit selection takes precedence. The default leaves light mode and the settings of managed repositories alone.
 
 The proposed palette uses charcoal surfaces, ivory text, muted gold for focus and copper for attention. Communicate status in words as well as color. The theme name is agreed. The exact palette remains provisional. Keep the Thingstead Home Path mark as the publisher identity.
 

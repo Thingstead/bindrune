@@ -12,7 +12,7 @@ Our first milestone follows that link across two local checkouts. The goal is to
 
 Open source under Apache-2.0. Designed for local use and self-hosting.
 
-[Explore the source](https://github.com/Thingstead/thingstead-forge) · [Read the STEAD Method](METHOD.md) · [Follow the first milestone](bootstrap/M1.md)
+[Explore the source](https://github.com/Thingstead/bindrune) · [Read the STEAD Method](METHOD.md) · [Follow the first milestone](bootstrap/M1.md)
 
 ## Publishing plan
 
@@ -25,7 +25,7 @@ Keep technical documentation beside the code. Publish at `forge.thingstead.io` a
 
 ## M1 review direction
 
-SF-13 pairs a simulated terminal with two spatial buildings. Show the role of each repository when selected. Accept `thingstead-forge explain git-shelf` and `tforge explain git-shelf`. The visitor can propose an archive rename, verify the stale reference and reset the example. Use synthetic data, no shell execution and no credentials. Support keyboard navigation, small viewports and reduced motion.
+For the [source build](../CONTRIBUTING.md#run-the-offline-go-slice), use `bindrune` with explicit repository inputs. The [website simulator](../website/demo.js) has a separate command parser. SF-13 pairs a simulated terminal with two spatial buildings. Show the role of each repository when selected. The simulator accepts `thingstead-forge explain git-shelf` and `tforge explain git-shelf`. The visitor can propose an archive rename, verify the stale reference and reset the example. Use synthetic data, no shell execution and no credentials. Support keyboard navigation, small viewports and reduced motion.
 
 ### Local verification
 
