@@ -4,6 +4,7 @@ import json
 import os
 from pathlib import Path
 import re
+import shutil
 import tempfile
 import unittest
 from unittest.mock import patch
@@ -47,6 +48,96 @@ class OfflineVerification(unittest.TestCase):
             with self.assertRaises(RuntimeError):
                 self.compare(**changes)
             stage.assert_not_called()
+
+    def install(self, root):
+        # Exclusive temporary parent. Never execute the installed inert header.
+        self.assertFalse(self.compare().eligible)
+        if os.path.lexists(root):
+            raise FileExistsError(root.name)
+        with d.extract(self.assets, self.scratch, select=LINUX,
+                       profile=self.expected.profile, pins=self.expected.pins,
+                       members=self.expected.members, limits=self.limits) as staged:
+            staged.rename(root)
+        return self.inventory(root)
+
+    def inventory(self, root):
+        expected = self.expected.members[LINUX]
+        a.check_tree(root, expected)
+        return {path: v._stamp(path.lstat()) for path in [root, *(root / n for n in expected)]}
+
+    def uninstall(self, root, record):
+        if self.inventory(root) != record:
+            raise RuntimeError("replacement")
+        for name in self.expected.members[LINUX]:
+            (root / name).unlink()
+        root.rmdir()
+
+    def test_private_install_rollback_and_reinstall(self):
+        parent = self.folder.parent
+        root = parent / "bindrune"
+        knowledge = parent / "knowledge"
+        shutil.copytree(demos.KNOWLEDGE / "knowledge", knowledge)
+
+        def preserved():
+            return {p: (v._stamp(p.lstat()), p.read_bytes()) for base in (knowledge, self.folder)
+                    for p in base.rglob("*") if p.is_file()}
+
+        before = preserved()
+        for _ in range(2):
+            record = self.install(root)
+            with self.assertRaises(FileExistsError):
+                self.install(root)
+            self.uninstall(root, record)
+            self.assertFalse(os.path.lexists(root))
+            self.assertEqual(preserved(), before)
+
+    def test_interrupted_install_preserves_unrecorded_tree(self):
+        root = self.folder.parent / "bindrune"
+        with patch.object(self, "inventory", side_effect=InterruptedError):
+            with self.assertRaises(InterruptedError):
+                self.install(root)
+        # No trusted installation record exists. Leave it for inspection.
+        a.check_tree(root, self.expected.members[LINUX])
+        before = self.inventory(root)
+        with self.assertRaises(FileExistsError):
+            self.install(root)
+        with self.assertRaises(RuntimeError):
+            self.uninstall(root, {})
+        self.assertEqual(self.inventory(root), before)
+        self.assertEqual({p.name: p.read_bytes() for p in self.folder.iterdir()}, self.assets)
+        self.assertEqual(self.keep.read_bytes(), b"preserve")
+
+    def test_refuse_removal_before_first_unlink(self):
+        for change in ("extra", "directory", "replacement", "mode", "bytes", "link", "alias"):
+            with self.subTest(change=change), tempfile.TemporaryDirectory(dir=self.scratch) as tmp:
+                parent = Path(tmp)
+                root = parent / "bindrune"
+                record = self.install(root)
+                guide = root / "README.md"
+                if change == "extra":
+                    (root / "unowned").write_bytes(b"keep")
+                elif change == "directory":
+                    old = root.rename(parent / "old")
+                    root.mkdir(mode=0o755)
+                    for item in old.iterdir():
+                        item.rename(root / item.name)
+                elif change == "replacement":
+                    old = guide.rename(parent / "old")
+                    guide.write_bytes(old.read_bytes())
+                    guide.chmod(0o644)
+                elif change == "mode":
+                    guide.chmod(0o600)
+                elif change == "bytes":
+                    guide.write_bytes(b"other")
+                elif change == "link":
+                    guide.unlink()
+                    guide.symlink_to(self.keep)
+                else:
+                    os.link(guide, parent / "alias")
+                before = {p: v._stamp(p.lstat()) for p in parent.rglob("*")}
+                with self.assertRaises(RuntimeError):
+                    self.uninstall(root, record)
+                self.assertEqual(before, {p: v._stamp(p.lstat()) for p in parent.rglob("*")})
 
     def test_bound_install_and_removal(self):
         seen = []
