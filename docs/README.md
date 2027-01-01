@@ -1,8 +1,15 @@
-# Thingstead Forge · Product and architecture handbook
+# Bindrune by Thingstead · Product and architecture handbook
 
-**Handbook 0.10 · 19 December 2026**
+**Source preview · Early development**
 
-**Thingstead Forge** is the software factory in the Stead family. It implements the [STEAD Method](METHOD.md) and supports extensions through SteadKit. The [product names and component directory](IDENTITY.md) are approved. This handbook records the design of an open-source project. Nothing in this package provisions infrastructure, changes a repository or establishes a production policy.
+Bindrune is a local-first, self-hostable software factory. Suppose you rename a Git Shelf release archive. Which other repository expects the old filename? Bindrune can trace that dependency to a Homebrew formula and show the evidence. A matching reference leaves installation unverified.
+
+| What you want to do | Where to start |
+|---|---|
+| Try it from source | [Build the CLI and explain the Git Shelf example](../CONTRIBUTING.md#run-the-offline-go-slice). The [original SF-04 specification](bootstrap/sf-04/README.md) explains why you supply both repository roots. |
+| Check what has been demonstrated | [Linux packaging status](bootstrap/sf-08/README.md) separates a reproducible build from a qualified download. |
+| See what comes next | Compare the [proposed M1 demo](bootstrap/M1.md) with [current issues](https://github.com/Thingstead/bindrune/issues) and the [roadmap](ROADMAP.md). |
+| Understand the design | Follow the [STEAD Method](METHOD.md) from intent to evidence. The [component directory](IDENTITY.md) explains who does what. |
 
 ## Start here
 
@@ -23,11 +30,19 @@ Review the [bootstrap strategy](bootstrap/README.md), [engineering conventions](
 
 ## Engineering review
 
-Read the [technical architecture](TECHNICAL.md) for the runtime, execution protocol and Git Shelf pilot. The [repository map](REPOSITORIES.md) defines initial ownership and when to split packages. D05–D15 are accepted. The [two technical spikes](SPIKES.md) describe the Aspire development environment, open implementation choices and required evidence.
+Read the [technical architecture](TECHNICAL.md) for the runtime, execution protocol and Git Shelf pilot. The [repository map](REPOSITORIES.md) defines initial ownership and when to split packages. Consult the [decision register](decisions/README.md) for accepted scope and later amendments. The [two technical spikes](SPIKES.md) describe the Aspire development environment, open implementation choices and required evidence.
 
 ## How to maintain this set
 
 Keep one canonical copy of each fact. Product behavior belongs in the PRD. System boundaries belong in architecture. Consequential choices and alternatives belong in decision records. A schema owns its field types. An example illustrates usage. A roadmap may change without changing the product contract.
+
+When behavior changes, check every audience that follows the affected instruction. For each passage, link the governing decision, the observed behavior at a specific revision and the version readers can actually use. Flag conflicts for review. Use these examples to decide what to revisit.
+
+| When this changes | Check these instructions | Evidence to keep separate |
+|---|---|---|
+| CLI spelling or help | [Source build](../CONTRIBUTING.md#run-the-offline-go-slice), [identity](IDENTITY.md) and [landing demo](LAUNCH.md) | Actual CLI output and the simulator’s accepted inputs |
+| Archive name or format | [Packaging](bootstrap/sf-08/README.md), consumer examples and installation guidance | Matching builds, a retained download and a clean installation |
+| Workspace defaults | [Onboarding](bootstrap/sf-20/README.md) and [technical architecture](TECHNICAL.md) | Repository seed, internal preview and the behavior of public init |
 
 For each material change, link a requirement, amend the affected design section, record the decision if consequential, and attach acceptance evidence. Supersede an accepted decision with a new record. Keep user-specific settings, provider credentials, private product maps and real incident reports outside the public handbook. A public release can include this documentation after review of the bundled examples and links.
 

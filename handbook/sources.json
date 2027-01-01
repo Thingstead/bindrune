@@ -1,0 +1,17 @@
+{
+  "CONTRIBUTING.md": "6e738e64ae6ff399d423dcb57c5d2d7620a9f392e60a6251ea4d102aeab85bca",
+  "docs/README.md": "e3880d1d82d991428414e030a218a8cb7d47ec85cc3962410dfc9497d57165e9",
+  "docs/IDENTITY.md": "33876c02e4d65aa705eb3dfe20027e7b087d14c335bbc8c313d16ffd41cd58bc",
+  "docs/TECHNICAL.md": "fc82f254c2893d9b16ff07653f5523cbff686e057449d1a301304e2a2aa8c9b8",
+  "docs/ROADMAP.md": "434f8767ac5dc87caf34684b1c05201f1e9719f32ffd627905d5c09e6dca42db",
+  "docs/METHOD.md": "4db77f7cde2708c9d2c1186705179cf254353f0e935ab201bf3f3e31b9e24de7",
+  "docs/decisions/README.md": "d53518af521a3359ef9c65c8c768ae998820035323e428047f2bbb3c75be31c2",
+  "docs/bootstrap/sf-04/README.md": "dc3974fc30a1baa0662328b285cf4f71f3dec523a9b5b56984471c44cac68eee",
+  "docs/bootstrap/sf-08/README.md": "8c5974c037da533c7d868efaedd91c6539f778258833f63b4753273d36cde53c",
+  "docs/bootstrap/sf-20/README.md": "2f7e632ba250389a8d55a5f646068872d880ed6930c919a20a7ae981397a7773",
+  "website/index.html": "b3357521dd6b1dfa893503edaf14a233d24f2b4f14adc6e6c7d28fe489ebb440",
+  "website/style.css": "32f9515d6214a1e754460e1326bcc2b659024eed8f784bd2474fabfa1cb1403d",
+  "website/demo.js": "b688344c6bfe6e4846a254b5e41370cf3b0d0901d1e544eb417e56785bcb7deb",
+  "website/bindrune.svg": "ed18754e022e93d354717326b84132fa7b33a63ce7e326b815b5a053807658a4",
+  "website/bindrune-app.svg": "9d02d58dd18395c24c17c26b95012b8316579abefae04e776fe6609cbd13bc33"
+}

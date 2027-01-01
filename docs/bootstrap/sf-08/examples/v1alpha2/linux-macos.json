@@ -1,0 +1,48 @@
+{
+  "schemaVersion": "v1alpha2",
+  "product": "bindrune",
+  "version": "0.1.0-alpha.1",
+  "channel": "alpha",
+  "source": {
+    "repository": "Thingstead/bindrune",
+    "revision": "cccccccccccccccccccccccccccccccccccccccc"
+  },
+  "toolchain": {
+    "go": "1.26.12"
+  },
+  "recipeSha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+  "artifacts": [
+    {
+      "kind": "binary",
+      "os": "linux",
+      "architecture": "amd64",
+      "qualificationSha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+      "executableSha256": "0000000000000000000000000000000000000000000000000000000000000000",
+      "filename": "bindrune_0.1.0-alpha.1_linux_amd64.tar.gz",
+      "bytes": 6612700,
+      "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    },
+    {
+      "kind": "binary",
+      "os": "darwin",
+      "architecture": "arm64",
+      "qualificationSha256": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+      "executableSha256": "1111111111111111111111111111111111111111111111111111111111111111",
+      "filename": "bindrune_0.1.0-alpha.1_darwin_arm64.tar.gz",
+      "bytes": 6394700,
+      "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+    },
+    {
+      "kind": "source",
+      "filename": "bindrune_0.1.0-alpha.1_source.tar.gz",
+      "bytes": 345678,
+      "sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+    },
+    {
+      "kind": "source-offline",
+      "filename": "bindrune_0.1.0-alpha.1_source-offline.tar.gz",
+      "bytes": 26123456,
+      "sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+    }
+  ]
+}
