@@ -298,3 +298,46 @@ func TestD08(t *testing.T) {
 	check(t, os.WriteFile(f.file, []byte(f.formulas["matching"]), 0600))
 	f.run(t, "identical")
 }
+
+// Exercise SF-16 with both original checkout paths gone and no restored grants.
+func TestWalkthroughRelocation(t *testing.T) {
+	f := setup(t)
+	dir := t.TempDir()
+	old := f.bindings()
+	knowledge := filepath.Join(dir, "knowledge")
+	check(t, os.CopyFS(knowledge, os.DirFS(f.root)))
+	check(t, os.RemoveAll(f.root))
+	f.root = knowledge
+	history, err := Query(f.root, id, "", nil)
+	check(t, err)
+	golden(t, history, "unbound")
+
+	producer, distributor := filepath.Join(dir, "producer"), filepath.Join(dir, "distributor")
+	check(t, os.Rename(f.app, producer))
+	check(t, os.Rename(f.tap, distributor))
+	f.app, f.tap = producer, distributor
+	stalePaths, err := Query(f.root, id, source, old)
+	check(t, err)
+	expect(t, stalePaths, "unreadable")
+	golden(t, f.run(t, "identical"), "confirmed")
+
+	f.tap = filepath.Join(dir, "changed")
+	check(t, os.CopyFS(f.tap, os.DirFS(distributor)))
+	path := filepath.Join(f.tap, "Formula/git-shelf.rb")
+	check(t, os.WriteFile(path, []byte(f.formulas["matching"]+"# review\n"), 0600))
+	f.run(t, "retained")
+	f.tap = filepath.Join(dir, "missing")
+	check(t, os.Mkdir(f.tap, 0700))
+	f.run(t, "missing")
+	f.tap = filepath.Join(dir, "never-created")
+	f.run(t, "unreadable")
+
+	f.tap = distributor
+	golden(t, f.run(t, "identical"), "confirmed")
+	for _, name := range []string{"decision.yaml", "rationale.md"} {
+		relative := filepath.Join("decisions", id, name)
+		if string(read(t, filepath.Join(f.root, relative))) != string(read(t, filepath.Join("../../docs/bootstrap/sf-07/knowledge", relative))) {
+			t.Fatalf("changed knowledge: %s", name)
+		}
+	}
+}

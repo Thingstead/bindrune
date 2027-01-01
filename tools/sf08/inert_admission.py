@@ -148,6 +148,12 @@ def assess(db, approval, receipt, transfer):
     """Join separately supplied step evidence to the verifier's synthetic snapshots."""
     pin = transfer.get("pin") if type(transfer) is dict else None
     previous = claim(db, approval, "pending", receipt=receipt, service=pin)
+    return _assess_claim(db, approval, receipt, transfer, previous)
+
+
+def _assess_claim(db, approval, receipt, transfer, previous):
+    """Internal continuation after the one-use slot is durably quarantined."""
+    pin = transfer.get("pin") if type(transfer) is dict else None
     observed = Observation(**json.loads(previous))
     check(approval, observed)
     require(type(pin) is reader.Pin and type(receipt) is Receipt)
