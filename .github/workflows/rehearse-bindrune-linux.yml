@@ -1,0 +1,98 @@
+name: Bindrune Linux packaging rehearsal (no uploads)
+'on':
+  workflow_dispatch:
+    inputs:
+      revision:
+        description: Full protected main SHA for an unsigned, ineligible rehearsal
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  compare:
+    if: >-
+      github.repository_owner_id == '22893356' &&
+      github.repository_id == '1503681681' &&
+      github.repository == 'Thingstead/bindrune' &&
+      github.ref == 'refs/heads/main' && github.ref_protected &&
+      inputs.revision == github.sha && github.run_attempt == 1
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    defaults:
+      run:
+        shell: bash
+    env:
+      GOTOOLCHAIN: local
+      GOWORK: 'off'
+      GOENV: 'off'
+      GOFLAGS: ''
+      GOPROXY: 'off'
+      GONOPROXY: none
+      GOVCS: '*:off'
+      CGO_ENABLED: '0'
+      UV_MANAGED_PYTHON: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Require the exact protected branch snapshot and native Linux x64
+        env:
+          EXPECTED: ${{ inputs.revision }}
+        run: |
+          set -euo pipefail
+          [[ "$GITHUB_REPOSITORY" == Thingstead/bindrune ]] || exit 1
+          [[ "$GITHUB_REF" == refs/heads/main ]] || exit 1
+          [[ "$EXPECTED" =~ ^[0-9a-f]{40}$ ]] || exit 1
+          [[ "$EXPECTED" == "$GITHUB_SHA" ]] || exit 1
+          test "$(git rev-parse HEAD)" = "$EXPECTED"
+          test "$(git rev-parse refs/remotes/origin/main)" = "$EXPECTED"
+          status=$(git status --porcelain)
+          test -z "$status"
+          test "$(uname -sm)" = "Linux x86_64"
+          printf 'Image %s %s, kernel %s\n' "${ImageOS:?}" "${ImageVersion:?}" "$(uname -r)"
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5
+        with:
+          go-version-file: go.mod
+          cache: false
+      - uses: astral-sh/setup-uv@d0cc045d04ccac9d8b7881df0226f9e82c39688e
+        with:
+          version: '0.11.21'
+          enable-cache: false
+      - name: Prepare frozen Python and verified Go inputs
+        env:
+          GOPROXY: https://proxy.golang.org
+          GOSUMDB: sum.golang.org
+        run: |
+          set -euo pipefail
+          test "$(go env GOVERSION)" = go1.26.12
+          test "$(go env GOHOSTOS GOHOSTARCH CGO_ENABLED)" = $'linux\namd64\n0'
+          uv sync --frozen --python 3.13
+          go mod download
+          go mod verify
+          git diff --exit-code --quiet HEAD
+      - name: Check synthetic handoff and compare two native generations without launching Bindrune
+        run: |
+          set -euo pipefail
+          go version
+          git --version
+          .venv/bin/python -c 'import platform, zlib; print(platform.python_version(), zlib.ZLIB_RUNTIME_VERSION)'
+          .venv/bin/python -m unittest tools.sf08.test_package_workflow tools.sf08.test_manifest \
+            tools.sf08.test_distribution tools.sf08.test_native_rehearsal tools.sf08.test_handoff
+          status=$(git status --porcelain)
+          test -z "$status"
+          modules=$(go env GOMODCACHE)
+          env -i HOME="$HOME" PATH="$PATH" GOMODCACHE="$modules" \
+            ImageOS="$ImageOS" ImageVersion="$ImageVersion" \
+            GOTOOLCHAIN=local GOENV=off GOWORK=off GOPROXY=off GONOPROXY=none \
+            GOVCS='*:off' GIT_CONFIG_NOSYSTEM=1 GIT_CONFIG_GLOBAL=/dev/null \
+            GIT_ALLOW_PROTOCOL=file GIT_TERMINAL_PROMPT=0 CGO_ENABLED=0 \
+            .venv/bin/python -B -m tools.sf08.native_rehearsal "$GITHUB_SHA" linux/amd64 --package-only
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          status=$(git status --porcelain)
+          test -z "$status"
+          echo 'Unsigned comparison only. No upload, qualification, freeze or release.'
