@@ -31,3 +31,21 @@ These proposed outcomes precede the local regression examples. They are visible 
 The [test-only examples](test_finding_links.py) abbreviate the already fixed context with integer slots, labels and closed dependency sets. Separation and custody are stipulated synthetic facts. They cannot be inferred or authenticated by these tests. Run `uv run --frozen python -B -m unittest tools.sf30.test_finding_links`. Withdraw this note and the tests together.
 
 For joint review, require two reviewers to reconstruct eligible witnesses and gaps from the histories independently. Decide who can attest complete dependencies, how to bound unknown loss intervals, and whether the distinction between a damaged comparison and an unavailable product inference needs explicit text in #198. Keep the existing 64 KiB rule, public/trusted separation, four runs, independent custody and controls. Retain SF-28 exclusion of reservation entry and SF-29 exclusion of local inspection. A receipt cannot prove consumption. No writer access, live observation, qualification, acceptance or SF-30C progression.
+
+## Retained pair rehearsal
+
+Run `uv run --frozen python -B -m unittest tools.sf30.test_interval_map.EvidenceChain`.
+The test binds separate before/after C01–08 schedules to B001 and B037 by
+header, archive and interval-map pins. Recorder timeline offsets are separate
+from trace line offsets. A shared controller rejects reuse. Crossed submissions
+keep the control comparison separate from the ordered observation. Missing
+teardown evidence and calibration both block reliance.
+
+In the fixed denied-write example the controller detects the attempt before
+map comparison. A missing post-control leaves a gap. A copy sharing the
+damaged source cannot corroborate the allegation. A separately stipulated
+matching witness preserves the adverse finding, with the gap still present.
+This test assumes the occurrence mapping and independence. It establishes
+neither calibration nor real custody. No aggregate verdict, portable format,
+writer execution or change to D36 follows. Withdraw the test class and this
+section and restore the fixture methods to IntervalTests.
