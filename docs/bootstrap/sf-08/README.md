@@ -1,31 +1,36 @@
-# SF-08 · Verify and package the offline preview
+# SF-08 · Verify and package the offline Bindrune preview
 
-[Issue #8](https://github.com/Thingstead/thingstead-forge/issues/8) · [D23](../../decisions/D23-preview-integrity.md) · [Tooling](tooling.md) · [48 cases](cases.json) · [STEAD handoffs](handoff.md) · [Parallel macOS work](../sf-17/README.md)
+[Issue #8](https://github.com/Thingstead/bindrune/issues/8) · [D23](../../decisions/D23-preview-integrity.md) · [Tooling](tooling.md) · [48 cases](cases.json) · [STEAD handoffs](handoff.md) · [Parallel macOS work](../sf-17/README.md)
 
-**Specification only.** A user can verify and unpack Forge without an account,
+**Specification only.** A user can verify and unpack Bindrune without an account,
 model, package manager or developer toolchain. A contributor with the pinned
 Go toolchain can build and test the offline source without registry access.
 The proposed first preview is `v0.1.0-alpha.1`. No tag or release exists by
 virtue of this document.
 
-## Repository transition
+## Bindrune distribution
 
-[Decision #175](https://github.com/Thingstead/thingstead-forge/issues/175#issuecomment-8207812663)
-changes the source of new candidate manifests to `Thingstead/bindrune`.
-Activate this revision only in the coordinated rename window. The preflight
-refuses the old name. Preserve the Go module path, product field, executable,
-archive names and v1alpha1 structure under the current packaging contract.
+[D23 revision](../../decisions/D23-preview-integrity.md#bindrune-distribution)
+defines the next distribution. The checked-in v1alpha1 schema, examples,
+fixtures and tooling still describe the earlier rehearsal. Keep them and all
+historical evidence under their original policy. Never promote that output
+as Bindrune. Block new candidates until a separately reviewed implementation
+aligns the schema, examples, recipe, packager, extractor, Linux harness,
+verification, rehearsal, approval policy and installation guide.
 
-Use fresh retained inputs from protected main after cutover. Match both the
-run and its head repository to owner 22893356 and repository 1503681681.
-Require both repository IDs on the artifact and the exact source name in
-the manifest. A redirect cannot transfer approval. Search both names for
-existing tag reservations before allocating the same version. Stop on any
-conflict or incomplete evidence. Preserve earlier bytes, pins and decisions
-with their original revision. Never rewrite or reuse them for a new build.
+Use `Thingstead/bindrune`, module `github.com/Thingstead/bindrune` and
+`cmd/bindrune`. Preserve the legacy source target, user-managed `tforge`
+bindings and MCP identity. Public init uses `.tforge` at the reviewed
+revision. Recheck and document actual behavior on the candidate. No
+`.bind` activation, workspace conversion or alias installation follows.
 
-On reversal pause preview dispatch, restore the matching pre-transition
-policy and repository name, and start again on a clean main revision.
+Verify distribution name control and affected consumers. Check tags,
+releases and reservations under both `Thingstead/thingstead-forge` and
+`Thingstead/bindrune`. Require fresh protected-main inputs with separately
+authorized retention. Match the run and head repository to owner 22893356
+and repository 1503681681. Check both repository IDs on the artifact and
+the exact new source name in the manifest. Stop on incomplete evidence or
+conflicts. A redirect conveys no approval.
 
 ## Candidate selection and freeze
 
@@ -33,7 +38,7 @@ policy and repository name, and start again on a clean main revision.
    reviewed recipe. Require the Go build stamp to name the selected commit
    and report an unmodified tree. Preserve the Git directory during native
    builds. Reject an unprovable revision, dirty source or version collision.
-2. Start from the [Linux handoff](https://github.com/Thingstead/thingstead-forge/issues/8#issuecomment-7890950097).
+2. Start from the [Linux handoff](https://github.com/Thingstead/bindrune/issues/8#issuecomment-7890950097).
    It identifies a tested baseline, not reusable release hashes. Reconfirm
    the [D22 gates](../sf-09e/README.md#acceptance-gates) on the exact revision.
    Pin independent qualification evidence per target, including the CLI and
@@ -53,18 +58,28 @@ policy and repository name, and start again on a clean main revision.
 Use version `X.Y.Z-alpha.N` without the tag's leading v. X, Y and Z are
 nonnegative decimal integers without leading zeros and N starts at 1.
 No build suffixes or stable versions in this profile. Prefix every archive
-with `thingstead-forge_<version>_` and append the exact suffix below.
+with `bindrune_<version>_` and append the exact suffix below.
 
 | Suffix | Required contents |
 |---|---|
-| `linux_amd64.tar.gz` or `darwin_arm64.tar.gz` | Exactly one `thingstead-forge/` root containing the executable `thingstead-forge`, `LICENSE`, `THIRD_PARTY_NOTICES.md` and a reviewed release-specific `README.md` |
-| `source.tar.gz` | Committed export under `thingstead-forge-source/`, no generated vendor or Git metadata |
-| `source-offline.tar.gz` | Same export under `thingstead-forge-offline-source/` plus verified vendor, module inventory, licenses and notices per [D19](../../decisions/D19-hybrid-dependencies.md) |
+| `linux_amd64.tar.gz` or `darwin_arm64.tar.gz` | Exactly one `bindrune/` root containing the executable `bindrune`, `LICENSE`, `THIRD_PARTY_NOTICES.md` and a reviewed release-specific `README.md` |
+| `source.tar.gz` | Committed export under `bindrune-source/`, no generated vendor or Git metadata |
+| `source-offline.tar.gz` | Same export under `bindrune-offline-source/` plus verified vendor, module inventory, licenses and notices per [D19](../../decisions/D19-hybrid-dependencies.md) |
 
-The installation guide documents prerequisites, verification, first use,
-limitations and removal. A user may create a local tforge alias. Do not
-install links or run scripts during extraction. Use existing CLI contracts.
-A version command would require its own public contract review.
+For example, `bindrune_0.1.0-alpha.1_linux_amd64.tar.gz` contains
+`bindrune/bindrune` (0755) and three data files (0644). The example
+reserves no tag. Supply reviewed instructions outside the archive in the
+release notes, available offline before extraction. Include tested tool
+versions and commands, prerequisites, demos, limitations and removal.
+
+Before disconnecting, obtain the expected names, sizes, SHA-256 pins
+(including both metadata files and the executable) and member limits from
+the independently authenticated maintainer-controlled SF-08 record for
+this repository, revision, tag, target and policy. Require a trusted digest
+utility such as `sha256sum` and a separately provisioned offline verifier
+for strict inventory, bounded inspection, safe extraction and native checks.
+Stop if instructions, tools or pins are missing. Adjacent checksums alone
+cannot authenticate a download.
 
 Build unsigned outputs twice from clean independent clones. Sort POSIX paths
 by UTF-8 bytes. Normalize uid, gid and timestamps to zero, owner names to
@@ -75,18 +90,30 @@ Document long-path encoding and pin all tools in the reviewed recipe.
 Compare source trees after removing their distinct root names. Require
 identical independent archive hashes under the same recipe.
 
-Check the trusted archive digest before unpacking into a new private
-directory. Bound counts and expanded sizes against the reviewed inventory.
-Reject unexpected types, aliases, absolute or traversing paths, duplicates,
-links, devices and writes outside staging. Verify the executable digest and
-native header before launch. The four-member native archive requires a new
-inventory check. The single-member SF-09E extractor cannot validate it.
+Compare all raw bytes against independent pins. Validate the manifest
+and checksums. Inspect without writing members. Bound counts and expanded
+sizes. Reject unexpected names, types, modes, aliases, absolute or traversing
+paths, duplicates, links and devices before extraction. Extract those same
+verified bytes only into fresh private storage with containment and no
+overwrites. Recheck the inventory, native header, mode and executable digest
+before running `./bindrune --help` from the extracted `bindrune/` directory.
+The single-member SF-09E extractor cannot validate this distribution.
+Never run extraction scripts. On failure preserve evidence, remove only
+this attempt's staged artifacts and retry with freshly verified inputs in
+a new private directory. Uninstall only the staged distribution. Preserve
+user commands, bindings and workspaces. A version command would require
+separate public contract review.
 
 ## Manifest and checksum rules
 
-Use [release-manifest.schema.json](release-manifest.schema.json) plus semantic
-validation. [Linux](examples/linux.json) and [Linux with macOS](examples/linux-macos.json)
-use **synthetic** hashes and sizes. They convey no eligibility or approval.
+Trusted policy must select strict release manifest `v1alpha2`, product
+`bindrune` and channel `alpha` for new candidates. Reject mixed versions,
+products, archive names and roots. No automatic fallback. The historical
+[schema](release-manifest.schema.json), [Linux example](examples/linux.json)
+and [two-target example](examples/linux-macos.json) remain v1alpha1 only.
+Their synthetic pins grant no eligibility. Require schema and semantic
+validation under the selected policy.
+The release format is independent of AdoptionPlan and MCP versions.
 
 - Emit UTF-8 JSON with unique keys, no BOM and one final LF. Use sorted object
   keys and compact separators for generated bytes. The examples are formatted
@@ -146,3 +173,20 @@ Check against independent pins, then repeat native and source acceptance.
 Record observation separately from publication. A failed download check
 requires a warning, evidence preservation, a recommendation to use the last
 verified release if available and a new version for corrected bytes.
+
+## Regression and withdrawal
+
+Retain all [48 cases](cases.json) across the [four handoffs](handoff.md).
+Preserve historical fixtures. Exercise the same obligations on the new
+profile, including wrong schema, mixed names in both directions, extra
+executables, unsafe members, duplicate checksums, wrong modes, stale recipe
+or D22 evidence and changed bytes. Require zero extraction on bad pins or
+unsafe members and zero launches on failed verification. Verify clean retry
+preserves user state. Historical verification must never permit promotion.
+
+On withdrawal suspend promotion and invalidate the candidate and decision.
+Preserve withdrawal and consumption history across policy restoration.
+During C use the recorder to replay the identical withdrawn tuple after
+rollback, then repeat with a consumed decision. Require refusal and zero
+publisher writes in both cases. Block if history is unavailable. Repeat
+selection and verification for a replacement. Never relabel frozen assets.
