@@ -6,6 +6,7 @@ import (
 	"context"
 	"crypto/sha256"
 	"encoding/json"
+	"flag"
 	"fmt"
 	"os"
 	"path/filepath"
@@ -16,6 +17,8 @@ import (
 	"github.com/Thingstead/bindrune/internal/onboarding"
 	"github.com/Thingstead/bindrune/internal/review"
 )
+
+var syntheticStream = flag.String("sf30b-stream", "", "emit one frozen synthetic preview for isolated tests")
 
 func TestBindruneOutputParity(t *testing.T) {
 	for _, layout := range []string{"parent", "independent"} {
@@ -53,6 +56,9 @@ func TestBindruneOutputParity(t *testing.T) {
 				}
 				if out.Stdout != wire+"\n" || strings.Contains(wire, root) || strings.Contains(wire, ".tforge") {
 					t.Fatal("unexpected stream content")
+				}
+				if *syntheticStream == fmt.Sprintf("%s-%d", layout, exit) {
+					fmt.Print(out.Stdout)
 				}
 				var p review.Plan
 				check(t, json.Unmarshal([]byte(wire), &p))
