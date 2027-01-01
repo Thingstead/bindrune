@@ -36,10 +36,11 @@ type transition struct {
 	EvidencePending                             bool
 }
 type preview struct {
-	Assessment assessment
-	Binding    transition
-	Targets    []string
-	Exit       int
+	UnsupportedPreview bool // rejected at input selection, before rechecking local state
+	Assessment         assessment
+	Binding            transition
+	Targets            []string
+	Exit               int
 }
 
 // Detached canonical records make equivalent reordered scans identical.
@@ -216,7 +217,30 @@ const (
 // The trusted coordinator supplies a current, complete SF-27 decision.
 // The returned preview is an assessment, never a writer capability.
 func (r rehearsal) recheck(displayed transition, answer reply) preview {
-	p := r.inspect()
+	return checkInput(reconciliationInput{local: &displayed}, answer, r.inspect)
+}
+
+// Only the trusted coordinator may supply the preverified SF-20 wire pin.
+// A portable preview (even one with no changes) is never a local transition.
+type portableInput struct{ wire, verifiedPin string }
+
+type reconciliationInput struct {
+	local    *transition
+	portable *portableInput
+}
+
+func checkInput(input reconciliationInput, answer reply, inspect func() preview) preview {
+	if p := input.portable; p != nil {
+		denied := refusal(6)
+		denied.UnsupportedPreview = input.local == nil && answer == readOnly &&
+			len(p.wire) > 0 && len(p.wire) <= 64<<10 && digest(p.wire) == p.verifiedPin
+		return denied
+	}
+	if input.local == nil {
+		return refusal(6)
+	}
+	displayed := *input.local
+	p := inspect()
 	if answer == readOnly || p.Exit != 0 {
 		return p
 	}

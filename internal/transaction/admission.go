@@ -3,6 +3,8 @@
 package transaction
 
 import (
+	"crypto/sha256"
+	"fmt"
 	"slices"
 	"sync"
 )
@@ -95,10 +97,11 @@ func (r request) valid() bool {
 type outcome uint8
 
 const (
-	unsafe           outcome = 3
-	stale            outcome = 6
-	recoveryRequired outcome = 7
-	admitted         outcome = 8
+	unsafe             outcome = 3
+	stale              outcome = 6
+	recoveryRequired   outcome = 7
+	admitted           outcome = 8
+	unsupportedPreview outcome = 9 // private input-kind refusal, never a command exit
 )
 
 // The trusted adapter must stop at an unsafe component before following it.
@@ -173,17 +176,34 @@ func (a *authority) reserve(id *nonce) (request, bool) {
 }
 
 func (a *authority) admit(id *nonce) outcome {
-	return a.run(id, false)
+	return a.run(admissionInput{id: id}, false)
 }
 
 // apply is private to the synthetic coordinator. Never resume an old
 // staged operation here. Recovery owns any pre-existing intent.
 func (a *authority) apply(id *nonce) outcome {
-	return a.run(id, true)
+	return a.run(admissionInput{id: id}, true)
 }
 
-func (a *authority) run(id *nonce, apply bool) outcome {
-	expected, ok := a.reserve(id)
+// The coordinator supplies a separately frozen pin of a validated SF-20
+// preview including its final LF. Matching bytes prove correspondence only.
+// There is no conversion from a portable record to a request or a nonce.
+type portableInput struct{ wire, verifiedPin string }
+
+type admissionInput struct {
+	id       *nonce
+	portable *portableInput
+}
+
+func (a *authority) run(input admissionInput, apply bool) outcome {
+	if p := input.portable; p != nil {
+		if input.id != nil || apply || len(p.wire) == 0 || len(p.wire) > 64<<10 ||
+			fmt.Sprintf("%x", sha256.Sum256([]byte(p.wire))) != p.verifiedPin {
+			return unsafe
+		}
+		return unsupportedPreview
+	}
+	expected, ok := a.reserve(input.id)
 	if !ok {
 		return stale
 	}
@@ -221,7 +241,7 @@ func (a *authority) run(id *nonce, apply bool) outcome {
 	}
 	// Only private copies leave the guard. The writer remains exclusive
 	// through the intent flush. Publication requires its own fresh guards.
-	return stage(a.store, id, expected, files, publisher)
+	return stage(a.store, input.id, expected, files, publisher)
 }
 
 // Retire the check before admit releases the writer, even during a panic.
