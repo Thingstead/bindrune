@@ -26,3 +26,24 @@ The [example](test_offline_verify.py) creates an independent reference from fixe
 | V9 | Temporary staging removed after success or interruption, unrelated file preserved | Verified release-specific uninstall and before/after ownership evidence |
 
 All [walkthrough](../../docs/bootstrap/sf-16/README.md) release rows remain pending. Keep both MCP versions, server identity, public commands and the 48 SF-08 cases unchanged. To withdraw, remove this note, the comparison module, tests and README link together. No persistent migration is involved.
+
+## Disposable SF-16 rehearsal
+
+Run `uv run --frozen python -m unittest tools.sf08.test_offline_verify` and
+`go test -count=1 ./internal/recovery` from the trusted checkout on a supported
+POSIX development host. The Python test stages the verified synthetic distribution
+on the same filesystem, refuses overwrite, records identities and rechecks all
+members before removal. It exercises removal and reinstall while preserving a
+separate knowledge copy. Unknown paths, replacements, links, changed modes or
+changed bytes stop removal before the first unlink. This assumes exclusive
+control. If interrupted before the installation record is complete, preserve
+the unrecorded tree for inspection and refuse replacement or removal.
+An interrupted deletion could leave a partial tree. Stop and inspect
+it rather than retrying with the old record.
+
+The separate Go test exercises Query after moving both synthetic roots. It
+checks the recorded decision with no bindings, obsolete paths, explicit new
+bindings, changed content, missing evidence, absent checkout and restored
+bindings. No extracted program runs. These tests supply no release-specific
+uninstaller, clean-machine evidence or qualification. Remove the added test
+methods and this section to withdraw the rehearsal.
