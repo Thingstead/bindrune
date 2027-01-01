@@ -184,6 +184,9 @@ Go 1.26.12, cached modules, Bash and OpenSSL with Ed25519 support.
 
     GOTOOLCHAIN=local GOPROXY=off GONOPROXY=none uv run --offline --frozen python -m unittest tools/sf08/test_*.py
 
+The [offline directory comparison](OFFLINE-VERIFY.md) exercises separately pinned
+Linux v1alpha2 fixtures and the SF-16 recovery examples without launching a binary.
+
 ### Distribution helpers
 
 [Distribution helpers](distribution.py) exercise the
