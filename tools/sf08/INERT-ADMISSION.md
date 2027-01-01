@@ -23,3 +23,23 @@ One journal represents exactly one fictitious approval for the public Bindrune i
 | What happens after interruption? | The [artifact API](https://docs.github.com/en/rest/actions/artifacts#download-an-artifact) describes redirected download. | Review exact destinations and credential isolation, resource enforcement, independent time, disclosure handling, retention and withdrawal. Verify disposition separately with known working access. |
 
 **Decision for review.** Keep hosted transfer disabled until evidence for every gap exists. If independent binding cannot be demonstrated, retain the no-upload comparison. The synthetic booleans stand in for external judgments. There is no authentication, deadline enforcement on real operations, independent custody or platform observation here. Withdraw the model, its tests and this note together. No workflow, D23 policy, release inventory or qualification changes follow.
+
+## Isolated finalization receipt example
+
+Run `uv run --frozen python -m unittest tools.sf08.test_receipt_reader`
+with local OpenSSL supporting Ed25519. This [example](test_receipt_reader.py)
+adds one test-only signed vector to the simulation. A 64-byte signature
+precedes canonical JSON. The combined limit is 16 KiB. The reader compares
+exact bytes against a separately fixed context and verifies the domain-prefixed
+message with a disposable pinned public key. The 302-byte outer ZIP pin is
+separate from the 154-byte inner fixture and 38-byte probe.
+
+Commit quarantine before reading the envelope. Continue the existing admission
+checks only after signature and binding verification. Interruptions, replay,
+wrong steps, swapped downloads and expired snapshots cannot earn closure.
+The fixed transaction, step isolation, grant, journal predecessor and issuer
+are synthetic assumptions. There is no provider witness, real clock, key
+lifecycle, rollback protection or cross-journal exclusion. A trusted signer
+lying about the same bytes remains indistinguishable. No hosted upload or
+qualification follows. Withdraw the test, internal continuation split and
+this section together.
