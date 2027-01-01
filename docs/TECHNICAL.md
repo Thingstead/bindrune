@@ -1,18 +1,20 @@
-# Thingstead Forge · Technical architecture
+# Bindrune · Technical architecture
 
-**Handbook 0.10 · 19 December 2026 · Accepted architecture**
+**Accepted architecture · Original design dated 19 December 2026**
 
-This design implements the [product requirements](PRD.md) and [STEAD Method](METHOD.md). See [D07](decisions/D07-identity.md) for the Stead family and [D15](decisions/D15-identity.md) for the current product name. See the [Aspire development topology and two spikes](SPIKES.md) for open implementation choices. No implementation spike has run.
+This design implements the [product requirements](PRD.md) and [STEAD Method](METHOD.md). See [D07](decisions/D07-identity.md) for the Stead family and [D15](decisions/D15-identity.md) for the current product name. See the [Aspire development topology and two spikes](SPIKES.md) for open implementation choices. The [SF-09D assessment](https://github.com/Thingstead/bindrune/issues/9#issuecomment-7889882496) records fixture results. [D22](decisions/D22-native-preview.md) keeps external plugin launch disabled.
 
 ## 1 · One application core, several hosts
 
-Use a modular Go application. The optional `tforge` entry point calls the same command tree as `thingstead-forge`. Test equivalent output, authorization and exit codes. Read workspace settings from `.tforge/` regardless of the command spelling. Test opt-in alias setup with an existing `tforge` command on PATH and leave that command untouched. Keep one compiler and one release train for the CLI, daemon, server and worker initially. Distribute a binary per supported OS and architecture. A single installation can run several separately permissioned processes. Only a deployment broker can obtain release credentials.
+**Source preview.** Build [`bindrune`](../CONTRIBUTING.md#run-the-offline-go-slice) from the modular Go application. The legacy build target remains available. Public init still uses `.tforge/`. The repository seed and [internal preview](bootstrap/sf-20/README.md#bindrune-preview-development) do not activate `.bind/` for users.
+
+**Target architecture.** The following modes and diagram describe planned deployment roles. Keep one compiler and release train initially, with a binary per supported target and separately permissioned processes. Only a deployment broker may obtain release credentials.
 
 | Mode | Entry point | Authority | Execution |
 |---|---|---|---|
-| Standalone | thingstead-forge init, run, resume | Embedded coordinator and SQLite | Local worker. Exit at a durable wait and resume on demand. |
-| Local service | thingstead-forge daemon | Daemon holds the workspace writer lock | CLI and MCP connect through a local authenticated endpoint. |
-| Shared | thingstead-forge server, thingstead-forge worker | Server with PostgreSQL | Workers claim jobs over outbound authenticated HTTPS. |
+| Standalone | CLI for initialization, execution and resume | Embedded coordinator and SQLite | Local worker. Exit at a durable wait and resume on demand. |
+| Local service | Local daemon | Daemon holds the workspace writer lock | CLI and MCP connect through a local authenticated endpoint. |
+| Shared | Server and worker | Server with PostgreSQL | Workers claim jobs over outbound authenticated HTTPS. |
 
 If the daemon owns a workspace, a second process connects to it or reports it unavailable. A CLI cannot start a competing local writer. For shared mode, authorize every query, subscription and artifact download before resolving private resources.
 

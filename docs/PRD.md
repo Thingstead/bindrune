@@ -1,14 +1,14 @@
-# Product requirements · Thingstead Forge
+# Product requirements · Bindrune
 
 **Status** · Draft for review. The agreed principles in the [configuration reference](factory-spec/README.md) govern this proposal. Release sequence and evaluation criteria below are proposed.
 
 ## Product identity
 
-Thingstead publishes **Thingstead Forge**, the local-first software factory in the **Stead** family. The [STEAD Method](METHOD.md) defines its native lifecycle. **SteadKit** supplies the SDK for official, community and private extensions. See [product identity](IDENTITY.md) for accepted names.
+**Bindrune by Thingstead** is the local-first software factory in the **Stead** family. The [STEAD Method](METHOD.md) defines its native lifecycle. **SteadKit** is the planned SDK for official, community and private extensions. See [product identity](IDENTITY.md) for accepted names.
 
 ## Problem and promise
 
-An individual managing several repositories repeatedly reconstructs context, re-explains conventions and checks whether changes fit together. A maintainer of a public organization also needs to coordinate work across contributors without exposing private systems. Thingstead Forge should let both start from an intent, collaborate on important design decisions, delegate bounded work and see evidence of the outcome.
+An individual managing several repositories repeatedly reconstructs context, re-explains conventions and checks whether changes fit together. A maintainer of a public organization also needs to coordinate work across contributors without exposing private systems. Bindrune should let both start from an intent, collaborate on important design decisions, delegate bounded work and see evidence of the outcome.
 
 A new user should gain a useful map of an existing workspace before installing plugins or changing any repository. A maintainer should be able to answer why a release changed, what was verified, what still needs attention and which decisions survive a change of agent.
 
@@ -26,7 +26,7 @@ The [full factory must be open source and self-hostable](decisions/D13-open.md),
 
 | ID | User outcome | Evidence of success |
 |---|---|---|
-| P01 | Work locally without a hosted account | Discover two repos offline with no tracked changes or executed project scripts. Removing Thingstead Forge leaves the existing builds usable. |
+| P01 | Work locally without a hosted account | Discover two repos offline with no tracked changes or executed project scripts. Removing Bindrune leaves the existing builds usable. |
 | P02 | Preserve conventions in mixed projects | Correctly distinguish Node and .NET components, retain existing tools, explain an override and detect conflicting evidence. Optional mise support respects project trust. |
 | P03 | Move from idea to an approved change | A direct bugfix bypasses product planning. A product initiative links vision, roadmap, milestone, requirements and acceptance evidence. |
 | P04 | Choose collaboration per screen | Assemble a standard screen and revise a guided one. Recheck affected evidence when a design changes. |
@@ -39,6 +39,8 @@ The [full factory must be open source and self-hostable](decisions/D13-open.md),
 | P11 | Operate continuously or interactively | CLI and MCP reach the same state. An organization job survives a client disconnect and resumes after authorization. |
 | P12 | Provision through existing infrastructure | Propose a catalog change, verify the reviewed plan and observe the existing provisioner. Detect when merge itself triggers apply. |
 | P13 | Learn the product through familiar actions | A new user can find workspace, verification and memory by function. The same names and STEAD phases appear in CLI help, Studio and conversational responses. |
+
+The [M2a Dyr proposal](ROADMAP.md#m2a--govern-agent-access-with-dyr) explores P07 for one reviewed action. Read it alongside P05 and P11 for delegation and continuity, P08 for recovery and P10 for selective adoption. Local discovery remains independent of an agent access broker.
 
 ## First usable release
 
