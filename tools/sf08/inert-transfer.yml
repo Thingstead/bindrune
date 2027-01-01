@@ -1,0 +1,58 @@
+# LOCAL TEMPLATE. Requires independent single-use admission and receipt before activation.
+name: Inert transfer v1
+on:
+  workflow_dispatch:
+    inputs:
+      revision:
+        description: Approved full protected main SHA
+        required: true
+        type: string
+permissions:
+  contents: read
+concurrency:
+  group: bindrune-inert-v1
+  cancel-in-progress: false
+jobs:
+  transfer:
+    if: >-
+      false &&
+      github.repository == 'Thingstead/bindrune' &&
+      github.repository_id == '1503681681' &&
+      github.repository_owner_id == '22893356' &&
+      github.ref == 'refs/heads/main' && github.ref_protected &&
+      github.run_attempt == '1' && github.sha == inputs.revision
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - id: stage
+        name: Check source and stage fixed bytes
+        env:
+          APPROVED: ${{ inputs.revision }}
+        run: |
+          set -euo pipefail
+          [[ "$RUNNER_ARCH" == X64 && "$APPROVED" =~ ^[0-9a-f]{40}$ ]]
+          [[ "$APPROVED" == "$GITHUB_SHA" && "$(git rev-parse HEAD)" == "$APPROVED" ]]
+          python3 -I tools/sf08/inert_probe.py stage "$RUNNER_TEMP/inert-v1"
+      - id: transfer
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: bindrune-inert-v1-${{ github.sha }}-${{ github.run_id }}-1
+          path: ${{ runner.temp }}/inert-v1/bindrune-rehearsal-v1.zip
+          compression-level: 0
+          if-no-files-found: error
+          overwrite: false
+          include-hidden-files: false
+          retention-days: 1
+      - name: Remove isolated staging
+        if: always()
+        env:
+          STAGE_OWNER: ${{ steps.stage.outputs.owner }}
+          STAGED: ${{ steps.stage.outcome }}
+        run: |
+          set -euo pipefail
+          [[ "$STAGED" != success || -n "$STAGE_OWNER" ]]
+          python3 -I tools/sf08/inert_probe.py cleanup "$RUNNER_TEMP/inert-v1"
