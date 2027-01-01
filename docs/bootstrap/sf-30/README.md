@@ -339,12 +339,45 @@ no evidence consent. Mixed authority, changed bytes and approval paths
 cannot earn the specific preview refusal result. Keep the legacy path and
 digest substitution tests as separate controls.
 
+The offline adapter in `tools/sf30/ordered_controller.py` reads the
+private archive and opening and stderr files retained by `capture_trial`.
+Supply an independently frozen plan and recorder witness, including raw
+line ranges, challenge and archive digest. Keep one controller per assessment.
+The deterministic fixture profile pins every byte between windows. It cannot
+calibrate variable Linux runtime activity or authenticate the recorder.
+The historical launcher and six controls remain unchanged. A synthetic
+match grants no credit for a public Bindrune invocation.
+
+For the synthetic B001 parent and B037 independent pair, pass the retained
+store, plan and witness to `tools.sf30.interval_map.observe_map` with the
+external recorder bytes and their separately retained SHA-256. Reuse the
+assessment controller. The `sf30b-intervals-v1` record uses compact sorted
+JSON with no final LF. It binds the header, archive and trace digests,
+visit identity and seven ordered half-open ranges of zero-based raw lines.
+These cover exec, destination open, both absent probes, close, group exit
+and final exit. A resumed call occupies its full range. This single-thread
+fixture tests the initial visit only. It cannot establish live custody,
+grade a general runtime trace or establish preview output correctness.
+
+The writer test builds local test binaries, checks fresh JSON against the
+four frozen previews and pipes the bytes to each private admission path
+in a fresh process. Each writer uses its own compiled pins. The altered
+byte controls require a distinct refusal. Process isolation here tests
+state separation only. It supplies no live sandbox or mutation authority.
+
 Run from the checkout with prepared dependencies.
 
 ```sh
+python3 -B -m unittest tools.sf30.test_control_brackets
+python3 -B -m unittest tools.sf30.test_interval_map tools.sf30.test_ordered_controller tools.sf30.test_writer_paths
 python3 -B -m unittest tools.sf30.test_ordered tools.sf30.test_bindrune tools.sf30.test_observer tools.sf30.test_preview tools.sf30.test_decline
 GOWORK=off GOTOOLCHAIN=local GOPROXY=off go test -count=1 ./internal/cli ./internal/transaction ./internal/reconciliation
 ```
+
+The control bracket tests use fabricated C01–08 receipts and a separate
+synthetic timeline. They exercise missing detections, substitution, interval
+reuse and ordering around launch and teardown. The fixture order applies
+only to this test. No sentinel runs or live verdicts result from it.
 
 These tests do not establish independent live custody, observer calibration
 or the four-run checkpoint. On regression withdraw affected results and
