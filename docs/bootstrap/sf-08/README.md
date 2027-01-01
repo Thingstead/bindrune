@@ -18,6 +18,20 @@ as Bindrune. Block new candidates until a separately reviewed implementation
 aligns the schema, examples, recipe, packager, extractor, Linux harness,
 verification, rehearsal, approval policy and installation guide.
 
+The [v1alpha2 schema](release-manifest.v1alpha2.schema.json) and synthetic
+[Linux](examples/v1alpha2/linux.json) and [Linux plus macOS](examples/v1alpha2/linux-macos.json)
+examples exercise the new contract offline. Run `mise run check` and
+`uv run --frozen python -m unittest tools.sf08.test_manifest` to check
+both profiles and their rejection cases. The [manifest validator](../../../tools/sf08/manifest.py)
+requires an independently selected historical or Bindrune profile and
+an exact ordered target tuple. A Linux-only selection requires
+`("linux/amd64",)`. A macOS-only inventory cannot satisfy it or a
+two-target selection. The schema permits a nonempty supported subset,
+but the submitted inventory cannot select that subset for the caller.
+The validator checks structure, wire format, targets and filenames.
+It cannot authenticate a pin, qualify a target or
+authorize promotion. Assembly and release tooling remain unchanged.
+
 Use `Thingstead/bindrune`, module `github.com/Thingstead/bindrune` and
 `cmd/bindrune`. Preserve the legacy source target, user-managed `tforge`
 bindings and MCP identity. Public init uses `.tforge` at the reviewed

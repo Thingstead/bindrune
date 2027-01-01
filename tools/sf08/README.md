@@ -2,6 +2,10 @@
 
 [Contract](../../docs/bootstrap/sf-08/README.md) · [Cases](../../docs/bootstrap/sf-08/cases.json) · [Handoff](../../docs/bootstrap/sf-08/handoff.md)
 
+For new Bindrune rehearsals, start with [v1alpha2 packaging](#bindrune-v1alpha2-rehearsals).
+The historical assembly and acceptance commands below use v1alpha1.
+Keep their outputs under the original policy.
+
 Use a trusted clean checkout, a prepared [Go module cache](../../CONTRIBUTING.md)
 and the locked Python environment. Keep the runtime externally offline during
 assembly. No command here reserves a tag, authorizes promotion or publishes.
@@ -163,3 +167,78 @@ to remove the verifier. No release or tag needs to be reversed.
 Use the [Linux freeze checklist](FREEZE.md) to move from a disposable run
 to independently reviewed files. The [SF-08C rehearsal](REHEARSAL.md)
 exercises approval and reservation with synthetic inputs only.
+
+## Bindrune v1alpha2 rehearsals
+
+All paths here stop before qualification. The [native comparison](NATIVE.md)
+checks two clean generations. The [manual Linux workflow](PACKAGE-WORKFLOW.md)
+uses package-only mode and uploads no artifacts. The [synthetic handoff](HANDOFF.md)
+tests the producer and reader separately from any GitHub transport.
+
+The [contributor harness](CONTRIBUTOR.md) requires an external boundary
+for real execution. The [Linux design](LINUX-CONTROLLER.md),
+[checkpoint prototype](OPERATIONAL-EVIDENCE.md) and
+[reservation tests](RESERVATION-RECOVERY.md) model controls with synthetic
+evidence. Run the full suite on a prepared macOS or Linux checkout with
+Go 1.26.12, cached modules, Bash and OpenSSL with Ed25519 support.
+
+    GOTOOLCHAIN=local GOPROXY=off GONOPROXY=none uv run --offline --frozen python -m unittest tools/sf08/test_*.py
+
+### Distribution helpers
+
+[Distribution helpers](distribution.py) exercise the
+[Bindrune contract](../../docs/bootstrap/sf-08/README.md) separately from
+the historical commands above. Run the [offline tests](test_distribution.py)
+from the repository root in the prepared environment.
+
+```sh
+uv run --offline --frozen python -m unittest tools.sf08.test_distribution
+```
+
+1. Supply an independent `Profile` with `Policy.BINDRUNE`, the ordered target
+   tuple, version, source revision, recipe digest and per-target D22 and
+   executable digests. The Linux-first example uses `("linux/amd64",)`.
+   Keep trusted selection outside the submitted inventory. Historical
+   v1alpha1 bytes remain readable under their original policy only.
+2. `build` consumes already prepared binary, release guide, notice, source
+   and vendor snapshots. It returns only in-memory bytes. The three Linux
+   archives plus canonical manifest and checksum list form five managed
+   files. A second target adds one archive. Require a unique module path
+   and matching version in both the Go vendor inventory and the reviewed
+   notices table. Reject unsupported headers including replacements.
+   Use the existing SF-09E
+   single-file format only for qualification. Supply the independently
+   pinned executable itself to the distribution builder.
+3. Pin the Python and zlib versions in the reviewed recipe. Use sorted
+   ASCII relative paths, PAX path records for long names, zero owner IDs
+   and timestamps, empty owner names, regular files, implicit directories
+   and gzip level 9 with no filename. Paths allow letters, digits, dot,
+   underscore, plus and hyphen in components. Reject aliases and unsafe
+   components. Local bounds are 64 components, 255 bytes each and 1,024
+   bytes per relative path. Preserve source executable modes. Run twice
+   from independently supplied inputs and compare every managed byte.
+4. Before `extract`, supply independent `pins` mapping each managed basename
+   to (size, SHA-256), and `members` keyed by target, `source` and
+   `source-offline`, mapping relative filenames to (mode, size, SHA-256).
+   Supply positive inclusive `Limits` for aggregate stored bytes, aggregate
+   expanded tar bytes including padding, total files and individual member
+   bytes. These are caller policy inputs. Never derive them from downloads.
+   The synthetic fixtures recalculate selected pins to test deeper checks.
+5. Use `extract` as a context manager with one selected target or source
+   and a resolved, absolute, caller-owned private parent (0700) under
+   exclusive control. All managed files and all trees must verify first.
+   The reader derives exact PAX headers and bounded decompression sizes
+   from the independent inventory. No archive-supplied path is followed.
+   The returned tree exists only inside a fresh 0700 staging directory.
+   The helper rechecks files and modes before yielding and removes that
+   attempt on exit, including failure. Preserve original evidence outside
+   staging. Retry only with fresh verified inputs.
+
+The tests use inert header bytes, simulated pins and synthetic license
+text. They establish neither executable validity nor permission to run.
+Inputs must already fit memory. Limits constrain the supplied inventory
+and expansion, not total process memory. Source export, reviewed license
+completeness, toolchain verification, authenticating the independent
+channel and native qualification remain separate. On withdrawal remove
+the dependent rehearsal workflow and tests with the integration. Preserve
+the historical commands and evidence.

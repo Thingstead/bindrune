@@ -8,6 +8,7 @@ import runpy
 import jsonschema
 import yaml
 
+from sf08.manifest import check_examples
 from preview import BACKLOG, BLUEPRINT, ROOT, SEED, plan, preview
 
 contracts = ROOT / "docs/factory-spec"
@@ -17,6 +18,7 @@ runpy.run_path(str(ROOT / "docs/bootstrap/sf-20/check.py"))
 runpy.run_path(str(ROOT / "docs/bootstrap/m15-shared/check.py"))
 runpy.run_path(str(ROOT / "docs/bootstrap/sf-30/check.py"))
 runpy.run_path(str(ROOT / "docs/bootstrap/sf-08/check.py"))
+check_examples()
 runpy.run_path(str(ROOT / "docs/bootstrap/approval-store/check.py"))
 runpy.run_path(str(ROOT / "docs/bootstrap/approval-store/integration/check.py"))
 runpy.run_path(str(ROOT / "docs/bootstrap/approval-store/x6/check.py"))

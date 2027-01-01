@@ -1,0 +1,102 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "SF-08B Linux synthetic evidence record v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["version", "simulated", "eligible", "attempt", "context", "sequence", "previous", "body"],
+  "properties": {
+    "version": {"const": "sf08b-linux-simulation/v1"},
+    "simulated": {"const": true},
+    "eligible": {"const": false},
+    "attempt": {"$ref": "#/$defs/digest"},
+    "context": {"$ref": "#/$defs/digest"},
+    "sequence": {"type": "integer", "minimum": 0, "maximum": 6},
+    "previous": {"anyOf": [{"type": "null"}, {"$ref": "#/$defs/digest"}]},
+    "body": {"oneOf": [
+      {"$ref": "#/$defs/preflight"},
+      {"$ref": "#/$defs/seal"},
+      {"$ref": "#/$defs/closure"}
+    ]}
+  },
+  "$defs": {
+    "digest": {"type": "string", "minLength": 64, "maxLength": 64, "pattern": "^[0-9a-f]{64}$"},
+    "challenge": {"type": "string", "minLength": 48, "maxLength": 48, "pattern": "^[0-9a-f]{48}$"},
+    "phase": {"enum": ["missing", "build", "test"]},
+    "count": {"type": "integer", "minimum": 0, "maximum": 65535},
+    "control": {
+      "type": "object", "additionalProperties": false,
+      "required": ["token", "events"],
+      "properties": {
+        "token": {"$ref": "#/$defs/digest"},
+        "events": {
+          "type": "array", "maxItems": 10,
+          "items": {"oneOf": [
+            {"enum": ["quiet", "socket-denied", "connect-denied", "child-denied", "noise"]},
+            {
+              "type": "object", "additionalProperties": false,
+              "required": ["event", "request", "lifetime"],
+              "properties": {
+                "event": {"enum": ["registry-dispatch", "registry-denied", "no-delivery", "delivered"]},
+                "request": {"$ref": "#/$defs/digest"},
+                "lifetime": {"$ref": "#/$defs/digest"}
+              }
+            }
+          ]}
+        }
+      }
+    },
+    "preflight": {
+      "type": "object", "additionalProperties": false,
+      "required": ["kind", "phase", "challenge", "job", "target", "go", "cgo", "isolated", "inherited", "before"],
+      "properties": {
+        "kind": {"const": "preflight"},
+        "phase": {"$ref": "#/$defs/phase"},
+        "challenge": {"$ref": "#/$defs/challenge"},
+        "job": {"$ref": "#/$defs/digest"},
+        "target": {"const": "linux/amd64"},
+        "go": {"const": "go1.26.12"},
+        "cgo": {"const": "0"},
+        "isolated": {"type": "boolean"},
+        "inherited": {"type": "boolean"},
+        "before": {"$ref": "#/$defs/control"}
+      }
+    },
+    "seal": {
+      "type": "object", "additionalProperties": false,
+      "required": ["kind", "phase", "challenge", "receipt", "after", "events", "produced",
+        "lost", "attempts", "downloads", "cacheWrites", "survivors", "continuous", "exit", "result"],
+      "properties": {
+        "kind": {"const": "seal"},
+        "phase": {"$ref": "#/$defs/phase"},
+        "challenge": {"$ref": "#/$defs/challenge"},
+        "receipt": {"$ref": "#/$defs/digest"},
+        "after": {"$ref": "#/$defs/control"},
+        "events": {
+          "type": "array", "maxItems": 32,
+          "items": {"enum": ["launch", "child", "child-exit", "exit", "drain", "metadata",
+            "denied", "delegated", "download", "cache-write", "restart", "timeout", "survivor"]}
+        },
+        "produced": {"$ref": "#/$defs/count"},
+        "lost": {"$ref": "#/$defs/count"},
+        "attempts": {"$ref": "#/$defs/count"},
+        "cacheWrites": {"$ref": "#/$defs/count"},
+        "downloads": {"$ref": "#/$defs/count"},
+        "survivors": {"$ref": "#/$defs/count"},
+        "continuous": {"type": "boolean"},
+        "exit": {"type": "integer", "minimum": 0, "maximum": 255},
+        "result": {"$ref": "#/$defs/digest"}
+      }
+    },
+    "closure": {
+      "type": "object", "additionalProperties": false,
+      "required": ["kind", "seals", "summary", "disposed", "status"],
+      "properties": {
+        "kind": {"const": "closure"},
+        "seals": {"type": "array", "maxItems": 3, "uniqueItems": true, "items": {"$ref": "#/$defs/digest"}},
+        "summary": {"$ref": "#/$defs/digest"},
+        "disposed": {"type": "boolean"},
+        "status": {"enum": ["complete", "aborted"]}
+      }
+    }
+  }
+}

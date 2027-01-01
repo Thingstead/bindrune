@@ -1,0 +1,51 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "SF-08B operational checkpoint draft 1, synthetic profile only",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["version", "simulated", "eligible", "algorithm", "key", "attempt", "context",
+    "previous", "records", "usage", "otherBytes", "policy", "status"],
+  "properties": {
+    "version": {"const": "sf08b-operational-checkpoint/draft-1"},
+    "simulated": {"const": true},
+    "eligible": {"const": false},
+    "algorithm": {"const": "Ed25519"},
+    "key": {"$ref": "#/$defs/hash"},
+    "attempt": {"$ref": "#/$defs/hash"},
+    "context": {"$ref": "#/$defs/hash"},
+    "previous": {"anyOf": [{"type": "null"}, {"$ref": "#/$defs/hash"}]},
+    "records": {
+      "type": "array", "minItems": 1, "maxItems": 7, "uniqueItems": true,
+      "items": {"$ref": "#/$defs/hash"}
+    },
+    "usage": {
+      "type": "array", "maxItems": 3,
+      "items": {"$ref": "#/$defs/phase"}
+    },
+    "otherBytes": {"$ref": "#/$defs/count"},
+    "policy": {"const": "provisional-1"},
+    "status": {"enum": ["complete", "aborted"]}
+  },
+  "$defs": {
+    "hash": {"type": "string", "minLength": 64, "maxLength": 64, "pattern": "^[0-9a-f]{64}$"},
+    "count": {"type": "integer", "minimum": 0, "maximum": 9007199254740991},
+    "phase": {
+      "type": "object", "additionalProperties": false,
+      "required": ["phase", "cpus", "memory", "scratch", "tasks", "elapsedMs", "drainMs",
+        "stdout", "stderr", "observation", "overflow"],
+      "properties": {
+        "phase": {"enum": ["missing", "build", "test"]},
+        "cpus": {"$ref": "#/$defs/count"},
+        "memory": {"$ref": "#/$defs/count"},
+        "scratch": {"$ref": "#/$defs/count"},
+        "tasks": {"$ref": "#/$defs/count"},
+        "elapsedMs": {"$ref": "#/$defs/count"},
+        "drainMs": {"$ref": "#/$defs/count"},
+        "stdout": {"$ref": "#/$defs/count"},
+        "stderr": {"$ref": "#/$defs/count"},
+        "observation": {"$ref": "#/$defs/count"},
+        "overflow": {"type": "boolean"}
+      }
+    }
+  }
+}
