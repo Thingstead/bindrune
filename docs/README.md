@@ -8,6 +8,7 @@ Bindrune is a local-first, self-hostable software factory. Suppose you rename a 
 |---|---|
 | Try it from source | [Build the CLI and explain the Git Shelf example](../CONTRIBUTING.md#run-the-offline-go-slice). The [original SF-04 specification](bootstrap/sf-04/README.md) explains why you supply both repository roots. |
 | Check what has been demonstrated | [Linux packaging status](bootstrap/sf-08/README.md) separates a reproducible build from a qualified download. |
+| Plan installation and recovery | [Walkthrough draft](bootstrap/sf-16/README.md) with pending release checks. |
 | See what comes next | Compare the [proposed M1 demo](bootstrap/M1.md) with [current issues](https://github.com/Thingstead/bindrune/issues) and the [roadmap](ROADMAP.md). |
 | Understand the design | Follow the [STEAD Method](METHOD.md) from intent to evidence. The [component directory](IDENTITY.md) explains who does what. |
 
