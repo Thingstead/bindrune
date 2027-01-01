@@ -20,7 +20,7 @@ def encode(record):
     return json.dumps(record, sort_keys=True, separators=(",", ":")).encode()
 
 
-class IntervalTests(TestCase):
+class RetainedFixture:
     def setUp(self):
         private = TemporaryDirectory()
         self.addCleanup(private.cleanup)
@@ -67,6 +67,8 @@ class IntervalTests(TestCase):
         raw = encode(record) if isinstance(record, dict) else record
         return observe_map(controller or Controller(), *inputs, raw, pin or digest(raw))
 
+
+class IntervalTests(RetainedFixture, TestCase):
     def test_pair_and_replay(self):
         for independent in (False, True):
             inputs, record = self.fixture(independent)
@@ -168,3 +170,88 @@ class IntervalTests(TestCase):
             wrong[index] = value
             self.assertEqual(self.grade((plan, witness, store), dict(record, visit=wrong)).verdict,
                              "rejected")
+
+
+# One test-only join. The sidecar timeline has its own offsets, never trace lines.
+class EvidenceChain(RetainedFixture, TestCase):
+    def prepare(self, independent=False, suffix=""):
+        from . import test_control_brackets as controls
+
+        inputs, record = self.fixture(independent, suffix=suffix)
+        plan, witness, _ = inputs
+        raw = encode(record)
+        header = plan.header
+        # The assessor fixes these pins before any submission or mutation.
+        context = controls.Context(digest(encode(header)), header[6], header[7], header[8],
+                                   header[1], digest(encode([witness.archive_pin, digest(raw)])))
+        timeline, receipts = controls.fixture(context)
+        return (inputs, context, digest(raw), timeline), (raw, timeline, receipts)
+
+    def compare(self, expected, submitted):
+        from . import test_control_brackets as controls
+
+        inputs, context, pin, original = expected
+        raw, timeline, receipts = submitted
+        bracket = controls.compare(timeline, receipts, context)
+        if timeline != original:
+            bracket = "rejected"
+        result = observe_map(self.controller, *inputs, raw, pin)
+        return result, bracket
+
+    def test_two_retained_trials_and_consumption(self):
+        for other in (False, True):
+            expected, submission = self.prepare(other)
+            schedule = [(side, f"C{i:02d}") for side in ("before", "after") for i in range(1, 9)]
+            self.assertEqual([(r.side, r.control) for r in submission[2]], schedule)
+            result, bracket = self.compare(expected, submission)
+            self.assertEqual((result.verdict, bracket), ("matched", "matched"))
+            self.assertEqual([e.child for e in result.events], [".tforge", ".bind"])
+            self.assertEqual(self.compare(expected, submission)[0].verdict, "rejected")
+
+    def test_cross_trial_controls_and_map(self):
+        first, (raw, _, _) = self.prepare()
+        second, (_, foreign, replacements) = self.prepare(True)
+        result, bracket = self.compare(first, (raw, foreign, replacements))
+        self.assertEqual((result.verdict, bracket), ("matched", "rejected"))
+        result, bracket = self.compare(second, (raw, foreign, replacements))
+        self.assertEqual((result.verdict, bracket), ("rejected", "matched"))
+
+    def test_middle_of_timeline_cannot_be_replaced(self):
+        expected, (raw, timeline, receipts) = self.prepare()
+        swapped = tuple("other trial" if item == "trial" else item for item in timeline)
+        self.assertEqual(self.compare(expected, (raw, swapped, receipts))[1], "rejected")
+
+    def test_incomplete_teardown_and_missing_calibration(self):
+        expected, (raw, timeline, receipts) = self.prepare()
+        expected[0][2].with_suffix(".stderr").unlink()
+        result, bracket = self.compare(expected, (raw, timeline, receipts[1:]))
+        self.assertEqual((result.verdict, bracket), ("blocked", "blocked"))
+
+    def test_denied_write_and_lost_post_control(self):
+        from . import test_finding_links as links
+
+        # In this fixed trace the only forbidden call is the fifth line.
+        call = '1 write(8, "x", 1) = -1 EACCES (Permission denied)\n'
+        expected, (raw, timeline, receipts) = self.prepare(suffix=call)
+        kept = tuple(r for r in receipts if (r.side, r.control) != ("after", "C06"))
+        result, bracket = self.compare(expected, (raw, timeline, kept))
+        self.assertEqual((result.verdict, bracket), ("failed", "blocked"))
+        self.assertIn("fail:attempt", result.reasons)
+        # On an adverse trace the controller stops before map comparison.
+        # Only the stipulated separate witness can establish this allegation.
+        missing = {(r.side, r.control) for r in receipts} - {(r.side, r.control) for r in kept}
+        self.assertEqual(missing, {("after", "C06")})
+        gap = links.control(post="missing" if bracket == "blocked" else "detected",
+                            proved_miss=False)
+        self.assertEqual(gap, {("product", "Inconclusive", "control gap")})
+        entry = links.Event("A", "denied", position=4, end=5, actor_generation=1, object_id=8)
+        loss = ("capture-a", 0, None)
+        shared = [entry, replace(entry, source="copy")] if "fail:attempt" in result.reasons else []
+        fail = ("product", "Fail", "forbidden entry")
+        for witness, proved in ((None, False), (replace(entry, source="B", invocation=2), False),
+                                (replace(entry, source="B"), True)):
+            reports = shared if witness is None else shared + [witness]
+            findings = gap | links.allegations(reports, expected=entry, loss=loss,
+                                               independent={"B"})
+            self.assertEqual(fail in findings, proved)
+            self.assertTrue(gap <= findings)
